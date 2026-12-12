@@ -24,7 +24,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { API } from '@services';
 import { useYear } from '@hooks';
 import { toErrorMessage } from '@utils';
-import { createMemory } from './Memory';
+import { createMemory, rememberedOrFirst } from './Memory';
 
 type YearMonthState = {
     years: number[] | undefined;
@@ -44,6 +44,12 @@ interface Selection {
 
 const rememberedSelection = createMemory<Selection>();
 
+const rememberSelection = (key: string | undefined, selection: Selection): void => {
+    if (key) {
+        rememberedSelection.set(key, selection);
+    }
+};
+
 // views using the same key restore the year and month they last had selected
 const useYearMonth = (key?: string): YearMonthState => {
     const { years, year, setYear, loading: yearLoading, error: yearError } = useYear(key);
@@ -62,7 +68,7 @@ const useYearMonth = (key?: string): YearMonthState => {
                 const saved = key ? rememberedSelection.get(key) : undefined;
                 monthsYear.current = selectedYear;
                 setMonths(months);
-                setMonth(saved?.year === selectedYear ? saved.month : months[0]);
+                setMonth(rememberedOrFirst(saved?.year === selectedYear ? saved.month : undefined, months));
             } catch (err) {
                 setError(toErrorMessage(err));
             } finally {
@@ -74,14 +80,33 @@ const useYearMonth = (key?: string): YearMonthState => {
         }
     }, [key, year]);
 
-    useEffect(() => {
-        // skip while the month still belongs to the previously selected year
-        if (key && year && month && monthsYear.current === year) {
-            rememberedSelection.set(key, { year, month });
+    const selectMonth: Dispatch<SetStateAction<string | undefined>> = (action) => {
+        const selected = typeof action === 'function' ? action(month) : action;
+        if (year && selected && monthsYear.current === year) {
+            rememberSelection(key, { year, month: selected });
+            setYear(year);
         }
-    }, [key, year, month]);
+        setMonth(selected);
+    };
 
-    return { years, year, setYear, months, month, setMonth, loading: yearLoading || monthsLoading, error: yearError || error };
+    const selectYear: Dispatch<SetStateAction<number | undefined>> = (action) => {
+        const selected = typeof action === 'function' ? action(year) : action;
+        if (key && selected !== year) {
+            rememberedSelection.delete(key);
+        }
+        setYear(selected);
+    };
+
+    return {
+        years,
+        year,
+        setYear: selectYear,
+        months,
+        month,
+        setMonth: selectMonth,
+        loading: yearLoading || monthsLoading,
+        error: yearError || error,
+    };
 };
 
 export default useYearMonth;

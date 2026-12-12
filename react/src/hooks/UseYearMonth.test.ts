@@ -184,4 +184,131 @@ describe('UseYearMonth', () => {
         const second = renderHook(() => useYearMonth());
         await waitFor(() => expect(second.result.current.month).toEqual('November'));
     });
+
+    it('should select the newest month when a month was added after the default month was shown', async () => {
+        // Arrange
+        const newerMonths = ['December', 'November', 'October'];
+        const first = renderHook(() => useYearMonth('test'));
+        await waitFor(() => expect(first.result.current.month).toEqual('November'));
+        first.unmount();
+        vi.spyOn(API, 'getMonths').mockResolvedValue(newerMonths);
+
+        // Act
+        const second = renderHook(() => useYearMonth('test'));
+
+        // Assert
+        await waitFor(() => expect(second.result.current.months).toEqual(newerMonths));
+        expect(second.result.current.month).toEqual('December');
+    });
+
+    it('should select the first month when the remembered month is no longer in months', async () => {
+        // Arrange
+        const remainingMonths = ['November', 'October'];
+        const first = renderHook(() => useYearMonth('test'));
+        await waitFor(() => expect(first.result.current.month).toEqual('November'));
+        act(() => first.result.current.setMonth('January'));
+        await waitFor(() => expect(first.result.current.month).toEqual('January'));
+        first.unmount();
+        vi.spyOn(API, 'getMonths').mockResolvedValue(remainingMonths);
+
+        // Act
+        const second = renderHook(() => useYearMonth('test'));
+
+        // Assert
+        await waitFor(() => expect(second.result.current.months).toEqual(remainingMonths));
+        expect(second.result.current.month).toEqual('November');
+    });
+
+    it('should remember a month selected with an updater function', async () => {
+        // Arrange
+        const first = renderHook(() => useYearMonth('test'));
+        await waitFor(() => expect(first.result.current.month).toEqual('November'));
+
+        // Act
+        act(() => first.result.current.setMonth(() => 'January'));
+        first.unmount();
+        const second = renderHook(() => useYearMonth('test'));
+
+        // Assert
+        await waitFor(() => expect(second.result.current.month).toEqual('January'));
+    });
+
+    it('should select the newest month when the user changes the year and then returns to the earlier year', async () => {
+        // Arrange
+        const { result } = renderHook(() => useYearMonth('test'));
+        await waitFor(() => expect(result.current.month).toEqual('November'));
+        act(() => result.current.setMonth('January'));
+        await waitFor(() => expect(result.current.month).toEqual('January'));
+        act(() => result.current.setYear(2011));
+        await waitFor(() => expect(result.current.month).toEqual('December'));
+
+        // Act
+        act(() => result.current.setYear(2013));
+
+        // Assert
+        await waitFor(() => expect(result.current.months?.[0]).toEqual('November'));
+        expect(result.current.month).toEqual('November');
+    });
+
+    it('should keep the year of a selected month when a newer year is added', async () => {
+        // Arrange
+        const first = renderHook(() => useYearMonth('test'));
+        await waitFor(() => expect(first.result.current.month).toEqual('November'));
+        act(() => first.result.current.setMonth('January'));
+        await waitFor(() => expect(first.result.current.month).toEqual('January'));
+        first.unmount();
+        vi.spyOn(API, 'getYears').mockResolvedValue([2014, ...expectedYears]);
+
+        // Act
+        const second = renderHook(() => useYearMonth('test'));
+
+        // Assert
+        await waitFor(() => expect(second.result.current.months).toBeDefined());
+        expect(second.result.current.year).toEqual(2013);
+        expect(second.result.current.month).toEqual('January');
+    });
+
+    it('should not remember a month selected before the months of a new year arrive', async () => {
+        // Arrange
+        const { result } = renderHook(() => useYearMonth('test'));
+        await waitFor(() => expect(result.current.month).toEqual('November'));
+        act(() => result.current.setYear(2011));
+
+        // Act
+        act(() => result.current.setMonth('August'));
+
+        // Assert
+        await waitFor(() => expect(result.current.months?.[0]).toEqual('December'));
+        expect(result.current.month).toEqual('December');
+    });
+
+    it('should keep the remembered month when the selected year is selected again', async () => {
+        // Arrange
+        const first = renderHook(() => useYearMonth('test'));
+        await waitFor(() => expect(first.result.current.month).toEqual('November'));
+        act(() => first.result.current.setMonth('January'));
+        await waitFor(() => expect(first.result.current.month).toEqual('January'));
+
+        // Act
+        act(() => first.result.current.setYear(2013));
+        first.unmount();
+        const second = renderHook(() => useYearMonth('test'));
+
+        // Assert
+        await waitFor(() => expect(second.result.current.months).toBeDefined());
+        expect(second.result.current.month).toEqual('January');
+    });
+
+    it('should change year when the year is selected with an updater function', async () => {
+        // Arrange
+        const { result } = renderHook(() => useYearMonth('test'));
+        await waitFor(() => expect(result.current.month).toEqual('November'));
+
+        // Act
+        act(() => result.current.setYear(() => 2011));
+
+        // Assert
+        await waitFor(() => expect(result.current.months?.[0]).toEqual('December'));
+        expect(result.current.year).toEqual(2011);
+    });
 });

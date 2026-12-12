@@ -17,8 +17,9 @@
  */
 
 import { act, renderHook, waitFor } from '@testing-library/react';
-import type { ChangeEvent } from 'react';
 import { clearMemories } from '@hooks/Memory';
+import { API } from '@services';
+import { toGBytes } from '@utils';
 import useUsageByYearGraph from './UseUsageByYearGraph';
 
 vi.mock('@services/Usage');
@@ -51,30 +52,57 @@ describe('UseUsageByYearGraph', () => {
             expect(result.current.options).toEqual(expectedOptions([2013, 2012, 2011]));
             expect(result.current.series).toEqual(expectedSeries);
             expect(result.current.loading).toBeFalsy();
-            expect(result.current.pagination).toMatchObject({ count: 3, minimum: 12, rowsPerPage: 12, page: 0 });
+            expect(result.current.pagination).toMatchObject({ count: 3, minimum: 12, rowsPerPage: 3, page: 0 });
         });
     });
 
-    it('should show the newest years on the first page and older years on the next', async () => {
-        const { result } = renderHook(useUsageByYearGraph);
-        await waitFor(() => expect(result.current.pagination.count).toBe(3));
+    describe('with more years than one page', () => {
+        const years = Array.from({ length: 13 }, (_, index) => 2013 - index);
+        const usageByYear = years.map((year) => ({ id: year, download: 0, upload: 0, total: year, average: 0, days: 365 }));
+        const totalUsage = (pageYears: number[]) => [
+            { name: 'Total Usage', data: pageYears.map((year) => Math.round(toGBytes(year))) },
+        ];
 
-        act(() => {
-            result.current.pagination.onRowsPerPageChange({ target: { value: '2' } } as ChangeEvent<HTMLInputElement>);
-        });
-        await waitFor(() => {
-            expect(result.current.pagination).toMatchObject({ rowsPerPage: 2, page: 0 });
-            expect(result.current.options).toEqual(expectedOptions([2013, 2012]));
-            expect(result.current.series).toEqual([{ name: 'Total Usage', data: [640, 437] }]);
+        beforeEach(() => {
+            vi.spyOn(API, 'getUsageByYear').mockResolvedValue(usageByYear);
         });
 
-        act(() => {
-            result.current.pagination.onPageChange(null, 1);
+        afterEach(() => {
+            vi.restoreAllMocks();
         });
-        await waitFor(() => {
-            expect(result.current.pagination.page).toBe(1);
-            expect(result.current.options).toEqual(expectedOptions([2011]));
-            expect(result.current.series).toEqual([{ name: 'Total Usage', data: [151] }]);
+
+        it('should show the newest years on the first page', async () => {
+            // Arrange
+            const firstPageYears = years.slice(0, 12);
+
+            // Act
+            const { result } = renderHook(useUsageByYearGraph);
+
+            // Assert
+            await waitFor(() => {
+                expect(result.current.pagination).toMatchObject({ count: 13, rowsPerPage: 12, page: 0 });
+                expect(result.current.options).toEqual(expectedOptions(firstPageYears));
+                expect(result.current.series).toEqual(totalUsage(firstPageYears));
+            });
+        });
+
+        it('should show the older years on the next page', async () => {
+            // Arrange
+            const nextPageYears = years.slice(12);
+            const { result } = renderHook(useUsageByYearGraph);
+            await waitFor(() => expect(result.current.pagination.count).toBe(13));
+
+            // Act
+            act(() => {
+                result.current.pagination.onPageChange(null, 1);
+            });
+
+            // Assert
+            await waitFor(() => {
+                expect(result.current.pagination.page).toBe(1);
+                expect(result.current.options).toEqual(expectedOptions(nextPageYears));
+                expect(result.current.series).toEqual(totalUsage(nextPageYears));
+            });
         });
     });
 });

@@ -30,4 +30,7 @@ const createMemory = <T>(): Map<string, T> => {
 
 const clearMemories = () => memories.forEach((memory) => memory.clear());
 
-export { createMemory, clearMemories };
+const rememberedOrFirst = <T>(remembered: T | undefined, available: readonly T[]): T | undefined =>
+    remembered !== undefined && available.includes(remembered) ? remembered : available[0];
+
+export { createMemory, clearMemories, rememberedOrFirst };

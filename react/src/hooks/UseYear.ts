@@ -23,7 +23,7 @@ import { useState, useEffect } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { API } from '@services';
 import { toErrorMessage } from '@utils';
-import { createMemory } from './Memory';
+import { createMemory, rememberedOrFirst } from './Memory';
 
 type YearState = {
     years: number[] | undefined;
@@ -48,8 +48,7 @@ const useYear = (key?: string): YearState => {
                 setError(null);
                 const years = await API.getYears();
                 setYears(years);
-                const saved = key ? rememberedYear.get(key) : undefined;
-                setYear(saved ?? years[0]);
+                setYear(rememberedOrFirst(key ? rememberedYear.get(key) : undefined, years));
             } catch (err) {
                 setError(toErrorMessage(err));
             } finally {
@@ -59,13 +58,15 @@ const useYear = (key?: string): YearState => {
         fetch();
     }, [key]);
 
-    useEffect(() => {
-        if (key && year) {
-            rememberedYear.set(key, year);
+    const selectYear: Dispatch<SetStateAction<number | undefined>> = (action) => {
+        const selected = typeof action === 'function' ? action(year) : action;
+        if (key && selected) {
+            rememberedYear.set(key, selected);
         }
-    }, [key, year]);
+        setYear(selected);
+    };
 
-    return { years, year, setYear, loading, error };
+    return { years, year, setYear: selectYear, loading, error };
 };
 
 export default useYear;

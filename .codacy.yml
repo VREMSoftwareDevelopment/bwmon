@@ -1,0 +1,19 @@
+---
+engines:
+  duplication:
+    exclude_paths:
+      - "react/src/**/*.test.ts"
+      - "react/src/**/*.test.tsx"
+      - "react/src/**/__mocks__/**"
+      - "react/e2e/**"
+  metric:
+    exclude_paths:
+      - "react/src/**/*.test.ts"
+      - "react/src/**/*.test.tsx"
+      - "react/src/**/__mocks__/**"
+      - "react/e2e/**"
+exclude_paths:
+  - "react/src/**/*.test.ts"
+  - "react/src/**/*.test.tsx"
+  - "react/src/**/__mocks__/**"
+  - "react/e2e/**"

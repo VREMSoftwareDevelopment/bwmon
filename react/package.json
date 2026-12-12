@@ -16,7 +16,7 @@
         "test:mutation": "npx stryker run",
         "pretty": "prettier --write \"{src,e2e}/**/*.{ts,tsx,json,mjs}\" playwright.config.ts",
         "audit": "better-npm-audit audit -p -l high",
-        "lint": "eslint \"{src,e2e}/**/*.{ts,tsx}\" playwright.config.ts",
+        "lint": "eslint --max-warnings 0 \"{src,e2e}/**/*.{ts,tsx}\" playwright.config.ts",
         "typecheck": "tsc --noEmit",
         "scan": "node scan-suspicious.js",
         "outdated": "npm outdated --color=always | grep -viE \"beta|alpha\"",

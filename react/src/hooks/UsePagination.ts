@@ -21,6 +21,7 @@
  */
 import { useState } from 'react';
 import type { ChangeEventHandler, Dispatch, MouseEvent, SetStateAction } from 'react';
+import { lastPage, rowsPerPageOptions } from '@components/table/Pagination';
 import { createMemory } from './Memory';
 
 interface PaginationControls {
@@ -43,9 +44,23 @@ const rowsPerPageMin = 12;
 
 const rememberedRowsPerPage = createMemory<number>();
 
+const availableRowsPerPage = (selected: number, count: number): number => {
+    if (count === 0) {
+        return selected;
+    }
+    const minimum = Math.min(rowsPerPageMin, count);
+    return (
+        rowsPerPageOptions(minimum, count)
+            .filter((option) => option <= selected)
+            .pop() ?? minimum
+    );
+};
+
 const usePagination = (count: number, key?: string): PaginationState => {
-    const [page, setPage] = useState(0);
-    const [rowsPerPage, setRowsPerPage] = useState(() => (key && rememberedRowsPerPage.get(key)) || rowsPerPageMin);
+    const [selectedPage, setPage] = useState(0);
+    const [selectedRowsPerPage, setRowsPerPage] = useState(() => (key && rememberedRowsPerPage.get(key)) || rowsPerPageMin);
+    const rowsPerPage = availableRowsPerPage(selectedRowsPerPage, count);
+    const page = Math.max(0, Math.min(selectedPage, lastPage(count, rowsPerPage)));
 
     const onPageChange = (event: MouseEvent<HTMLButtonElement> | null, newPage: number) => setPage(newPage);
 

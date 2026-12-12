@@ -1,6 +1,7 @@
 {
     "minLines": 10,
     "minTokens": 50,
+    "threshold": 1,
     "reporters": ["console", "html"],
     "output": "reports/duplication",
     "ignore": ["**/*.test.ts", "**/*.test.tsx"]

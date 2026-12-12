@@ -137,4 +137,52 @@ describe('UseYear', () => {
         const second = renderHook(() => useYear());
         await waitFor(() => expect(second.result.current.year).toEqual(expectedYears[0]));
     });
+
+    it('should select the newest year when a year was added after the default year was shown', async () => {
+        // Arrange
+        const newestYear = 2014;
+        const first = renderHook(() => useYear('test'));
+        await waitFor(() => expect(first.result.current.year).toEqual(expectedYears[0]));
+        first.unmount();
+        vi.spyOn(API, 'getYears').mockResolvedValue([newestYear, ...expectedYears]);
+
+        // Act
+        const second = renderHook(() => useYear('test'));
+
+        // Assert
+        await waitFor(() => expect(second.result.current.years).toContain(newestYear));
+        expect(second.result.current.year).toEqual(newestYear);
+    });
+
+    it('should select the first year when the remembered year is no longer in years', async () => {
+        // Arrange
+        const remainingYears = [2013, 2012];
+        const first = renderHook(() => useYear('test'));
+        await waitFor(() => expect(first.result.current.year).toEqual(expectedYears[0]));
+        act(() => first.result.current.setYear(2011));
+        await waitFor(() => expect(first.result.current.year).toEqual(2011));
+        first.unmount();
+        vi.spyOn(API, 'getYears').mockResolvedValue(remainingYears);
+
+        // Act
+        const second = renderHook(() => useYear('test'));
+
+        // Assert
+        await waitFor(() => expect(second.result.current.years).toEqual(remainingYears));
+        expect(second.result.current.year).toEqual(remainingYears[0]);
+    });
+
+    it('should remember a year selected with an updater function', async () => {
+        // Arrange
+        const first = renderHook(() => useYear('test'));
+        await waitFor(() => expect(first.result.current.year).toEqual(2013));
+
+        // Act
+        act(() => first.result.current.setYear(() => 2011));
+        first.unmount();
+        const second = renderHook(() => useYear('test'));
+
+        // Assert
+        await waitFor(() => expect(second.result.current.year).toEqual(2011));
+    });
 });
