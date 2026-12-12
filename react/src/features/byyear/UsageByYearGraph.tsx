@@ -16,16 +16,26 @@
  * Bandwidth Monitor
  */
 
-import { Paper } from '@mui/material';
-import { Graph, Loading } from '@components';
+import { Box, Paper } from '@mui/material';
+import { Graph, Loading, Pagination, Toolbar } from '@components';
 import { useUsageByYearGraph } from '.';
 
 const UsageByYearGraph = () => {
-    const { options, series, loading } = useUsageByYearGraph();
+    const { options, series, loading, pagination } = useUsageByYearGraph();
 
     return (
         <Paper>
             <Loading isLoading={loading} />
+            <Toolbar data-testid="year-graph-toolbar">
+                <Box sx={{ marginLeft: 'auto' }}>
+                    <Pagination
+                        component="div"
+                        data-testid="year-graph-pagination-id"
+                        id="year-graph-pagination-id"
+                        {...pagination}
+                    />
+                </Box>
+            </Toolbar>
             <Graph options={options} series={series} />
         </Paper>
     );

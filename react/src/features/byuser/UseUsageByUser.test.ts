@@ -19,6 +19,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { fromIPv4 } from '@utils';
 import { useUsageByUser } from '.';
+import { clearMemories } from '@hooks/Memory';
 import { API } from '@services';
 
 vi.mock('@services/Usage');
@@ -26,6 +27,10 @@ vi.mock('@services/Usage');
 describe('UseUsageByUser', () => {
     const expectedYears = [2013, 2012, 2011];
     const expectedYearsCount = 3;
+
+    beforeEach(() => {
+        clearMemories();
+    });
 
     afterEach(() => {
         vi.restoreAllMocks();
@@ -334,5 +339,25 @@ describe('UseUsageByUser', () => {
         expect(result.current.data).toBeUndefined();
         expect(result.current.error).toBeNull();
         expect(getUsageByUser).not.toHaveBeenCalled();
+    });
+
+    it('should remember year, month and filter after remount', async () => {
+        const first = renderHook(useUsageByUser);
+        await waitFor(() => expect(first.result.current.month).toEqual('November'));
+        act(() => first.result.current.setYear(2011));
+        await waitFor(() => expect(first.result.current.month).toEqual('December'));
+        act(() => {
+            first.result.current.setMonth('June');
+            first.result.current.setFilter('COMPUTER');
+        });
+        await waitFor(() => expect(first.result.current.month).toEqual('June'));
+        first.unmount();
+
+        const second = renderHook(useUsageByUser);
+        expect(second.result.current.filter).toEqual('COMPUTER');
+        await waitFor(() => {
+            expect(second.result.current.year).toEqual(2011);
+            expect(second.result.current.month).toEqual('June');
+        });
     });
 });

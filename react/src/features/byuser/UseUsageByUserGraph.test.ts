@@ -17,6 +17,8 @@
  */
 
 import { act, renderHook, waitFor } from '@testing-library/react';
+import type { ChangeEvent } from 'react';
+import { clearMemories } from '@hooks/Memory';
 import useUsageByUserGraph from './UseUsageByUserGraph';
 
 vi.mock('@services/Usage');
@@ -24,6 +26,8 @@ vi.mock('@services/Usage');
 describe('UseUsageByUserGraph', () => {
     const expectedYears = [2013, 2012, 2011];
     const expectedYearsCount = 3;
+
+    beforeEach(() => clearMemories());
 
     it('should initialize years', async () => {
         const { result } = renderHook(useUsageByUserGraph);
@@ -68,31 +72,13 @@ describe('UseUsageByUserGraph', () => {
                     '192.168.1.22',
                     '192.168.1.23',
                     '192.168.1.24',
-                    '192.168.1.25',
-                    '192.168.1.26',
-                    '192.168.1.27',
-                    '192.168.1.28',
-                    '192.168.1.110',
-                    '192.168.1.113',
-                    '192.168.1.115',
-                    '192.168.1.120',
-                    '192.168.1.133',
-                    '192.168.1.140',
-                    '192.168.1.148',
-                    '192.168.2.101',
-                    '192.168.2.106',
-                    '192.168.2.142',
-                    '192.168.2.146',
                 ],
             },
         };
         const expectedSeries = [
             {
                 name: 'Total Usage',
-                data: [
-                    16, 0.1, 0.6, 3.8, 0.2, 27.7, 0.1, 0, 1.5, 0.2, 9.6, 21.3, 0.9, 0.7, 1.3, 0, 0, 0, 0.1, 0.1, 0, 0.4, 0.1, 0.3,
-                    1.5, 0, 0.6,
-                ],
+                data: [16, 0.1, 0.6, 3.8, 0.2, 27.7, 0.1, 0, 1.5, 0.2, 9.6, 21.3],
             },
         ];
         const { result } = renderHook(useUsageByUserGraph);
@@ -100,6 +86,54 @@ describe('UseUsageByUserGraph', () => {
             expect(result.current.options).toEqual(expectedOptions);
             expect(result.current.series).toEqual(expectedSeries);
             expect(result.current.loading).toBeFalsy();
+        });
+    });
+
+    it('should paginate usage and reset to the first page when the filter changes', async () => {
+        const { result } = renderHook(useUsageByUserGraph);
+        await waitFor(() => {
+            expect(result.current.pagination).toMatchObject({ count: 27, minimum: 12, rowsPerPage: 12, page: 0 });
+        });
+
+        act(() => result.current.pagination.onPageChange(null, 1));
+        await waitFor(() => {
+            expect(result.current.pagination.page).toBe(1);
+            expect(result.current.options.xaxis?.categories).toEqual([
+                '192.168.1.25',
+                '192.168.1.26',
+                '192.168.1.27',
+                '192.168.1.28',
+                '192.168.1.110',
+                '192.168.1.113',
+                '192.168.1.115',
+                '192.168.1.120',
+                '192.168.1.133',
+                '192.168.1.140',
+                '192.168.1.148',
+                '192.168.2.101',
+            ]);
+            expect(result.current.series).toEqual([
+                { name: 'Total Usage', data: [0.9, 0.7, 1.3, 0, 0, 0, 0.1, 0.1, 0, 0.4, 0.1, 0.3] },
+            ]);
+        });
+
+        act(() => result.current.setFilter('20'));
+        await waitFor(() => {
+            expect(result.current.pagination.page).toBe(0);
+            expect(result.current.options.xaxis?.categories).toEqual(['192.168.1.20', '192.168.1.113', '192.168.1.120']);
+        });
+    });
+
+    it('changing rows per page should show more users', async () => {
+        const { result } = renderHook(useUsageByUserGraph);
+        await waitFor(() => expect(result.current.pagination.count).toBe(27));
+
+        act(() => {
+            result.current.pagination.onRowsPerPageChange({ target: { value: '27' } } as ChangeEvent<HTMLInputElement>);
+        });
+        await waitFor(() => {
+            expect(result.current.pagination).toMatchObject({ rowsPerPage: 27, page: 0 });
+            expect(result.current.series[0]?.data).toHaveLength(27);
         });
     });
 

@@ -19,12 +19,12 @@
 import { render, screen, within, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
-import { usePagination, useSortDesc } from '@hooks';
+import { useSortDesc } from '@hooks';
+import { clearMemories } from '@hooks/Memory';
 import UsageByYear from './UsageByYear';
 import useUsageByYear from './UseUsageByYear';
 
 vi.mock('@features/byyear/UseUsageByYear');
-vi.mock('@hooks/UsePagination');
 vi.mock('@hooks/UseSort');
 
 describe('UsageByYear', () => {
@@ -61,18 +61,13 @@ describe('UsageByYear', () => {
     ];
 
     beforeEach(() => {
+        clearMemories();
         vi.mocked(useUsageByYear).mockReturnValue({ data, loading: false, error: null });
         vi.mocked(useSortDesc).mockReturnValue({
             ascending: true,
             setAscending: vi.fn(),
             orderBy: 'id',
             setOrderBy: vi.fn(),
-        });
-        vi.mocked(usePagination).mockReturnValue({
-            page: 0,
-            setPage: vi.fn(),
-            rowsPerPage: 20,
-            setRowsPerPage: vi.fn(),
         });
     });
 
@@ -125,21 +120,21 @@ describe('UsageByYear', () => {
         expect(getByText('0.010')).toBeInTheDocument();
     });
 
-    it('renders table body row 20', () => {
+    it('renders table body row 12', () => {
         renderComponent();
-        const container = screen.getByTestId('year-data-19');
+        const container = screen.getByTestId('year-data-11');
         expect(container).toBeInTheDocument();
         const { getByText } = within(container);
-        expect(getByText('2020')).toBeInTheDocument();
-        expect(getByText('10.000')).toBeInTheDocument();
-        expect(getByText('1.000')).toBeInTheDocument();
-        expect(getByText('11.000')).toBeInTheDocument();
-        expect(getByText('0.100')).toBeInTheDocument();
+        expect(getByText('2012')).toBeInTheDocument();
+        expect(getByText('2.000')).toBeInTheDocument();
+        expect(getByText('0.200')).toBeInTheDocument();
+        expect(getByText('2.200')).toBeInTheDocument();
+        expect(getByText('0.022')).toBeInTheDocument();
     });
 
-    it('does not render table body row 21', () => {
+    it('does not render table body row 13', () => {
         renderComponent();
-        const container = screen.queryByTestId('year-data-20');
+        const container = screen.queryByTestId('year-data-12');
         expect(container).not.toBeInTheDocument();
     });
 
@@ -148,28 +143,37 @@ describe('UsageByYear', () => {
         const toolbar = screen.getByTestId('year-toolbar');
         const pagination = within(toolbar).getByTestId('year-pagination-id');
         const { getByText } = within(pagination);
-        expect(getByText('1–20 of 29')).toBeInTheDocument();
+        expect(getByText('1–12 of 29')).toBeInTheDocument();
     });
 
     it('handles next page change', () => {
         renderComponent();
         const container = screen.getByLabelText('next page');
         fireEvent.click(container);
-        expect(usePagination(20).setPage).toHaveBeenCalledWith(1);
+        expect(screen.getByText('13–24 of 29')).toBeInTheDocument();
     });
 
     it('handles last page change', () => {
         renderComponent();
         const container = screen.getByLabelText('last page');
         fireEvent.click(container);
-        expect(usePagination(20).setPage).toHaveBeenCalledWith(1);
+        expect(screen.getByText('25–29 of 29')).toBeInTheDocument();
     });
 
     it('handles rows per page change', () => {
         renderComponent();
         const container = screen.getByLabelText('rows per page');
         fireEvent.change(container, { target: { value: '29' } });
-        expect(usePagination(20).setRowsPerPage).toHaveBeenCalledWith(29);
+        expect(screen.getByText('1–29 of 29')).toBeInTheDocument();
+        expect(screen.getByTestId('year-data-28')).toBeInTheDocument();
+    });
+
+    it('remembers rows per page after the component is remounted', () => {
+        const { unmount } = renderComponent();
+        fireEvent.change(screen.getByLabelText('rows per page'), { target: { value: '24' } });
+        unmount();
+        renderComponent();
+        expect(screen.getByText('1–24 of 29')).toBeInTheDocument();
     });
 
     it('handles sort request by year', () => {
@@ -193,17 +197,11 @@ describe('UsageByYear', () => {
             orderBy: 'id',
             setOrderBy: vi.fn(),
         });
-        vi.mocked(usePagination).mockReturnValue({
-            page: 0,
-            setPage: vi.fn(),
-            rowsPerPage: 5,
-            setRowsPerPage: vi.fn(),
-        });
         renderComponent();
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 12; i++) {
             expect(screen.getByTestId(`year-data-${i}`)).toHaveTextContent((2001 + i).toString());
         }
-        expect(screen.queryByTestId('year-data-5')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('year-data-12')).not.toBeInTheDocument();
     });
 
     it('renders sorted and paginated data (sortedData, descending)', () => {
@@ -213,17 +211,12 @@ describe('UsageByYear', () => {
             orderBy: 'id',
             setOrderBy: vi.fn(),
         });
-        vi.mocked(usePagination).mockReturnValue({
-            page: 0,
-            setPage: vi.fn(),
-            rowsPerPage: 3,
-            setRowsPerPage: vi.fn(),
-        });
         renderComponent();
         expect(screen.getByTestId('year-data-0')).toHaveTextContent('2029');
         expect(screen.getByTestId('year-data-1')).toHaveTextContent('2028');
         expect(screen.getByTestId('year-data-2')).toHaveTextContent('2027');
-        expect(screen.queryByTestId('year-data-3')).not.toBeInTheDocument();
+        expect(screen.getByTestId('year-data-11')).toHaveTextContent('2018');
+        expect(screen.queryByTestId('year-data-12')).not.toBeInTheDocument();
     });
 
     it('renders sorted and paginated data (sortedData, sort by total)', () => {
@@ -233,15 +226,10 @@ describe('UsageByYear', () => {
             orderBy: 'total',
             setOrderBy: vi.fn(),
         });
-        vi.mocked(usePagination).mockReturnValue({
-            page: 1,
-            setPage: vi.fn(),
-            rowsPerPage: 2,
-            setRowsPerPage: vi.fn(),
-        });
         renderComponent();
-        expect(screen.getByTestId('year-data-0')).toHaveTextContent('2003');
-        expect(screen.getByTestId('year-data-1')).toHaveTextContent('2004');
-        expect(screen.queryByTestId('year-data-2')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByLabelText('next page'));
+        expect(screen.getByTestId('year-data-0')).toHaveTextContent('2013');
+        expect(screen.getByTestId('year-data-11')).toHaveTextContent('2024');
+        expect(screen.queryByTestId('year-data-12')).not.toBeInTheDocument();
     });
 });

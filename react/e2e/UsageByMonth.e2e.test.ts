@@ -65,4 +65,12 @@ test.describe('UsageByMonth e2e', () => {
         expect(footerInnerTexts.length).toEqual(2);
         expect(footerInnerTexts[1]).toEqual('Totals\t139.939\t10.745\t150.684\t\t0.413\t365');
     });
+
+    test('should keep year when switching to graph', async ({ page }) => {
+        await page.locator('#month-year').click();
+        await page.locator('li[data-value="2011"]').click();
+
+        await page.locator('#usage-by-month-graph').click();
+        await expect(page.locator('#month-year-graph')).toHaveText('2011');
+    });
 });

@@ -36,7 +36,7 @@ interface UsageByMonthState {
 }
 
 const useUsageByMonth = (): UsageByMonthState => {
-    const { years, year, setYear, loading: yearLoading, error: yearError } = useYear();
+    const { years, year, setYear, loading: yearLoading, error: yearError } = useYear('month');
     const [data, setData] = useState<UsageResult<UsageSummary>>();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);

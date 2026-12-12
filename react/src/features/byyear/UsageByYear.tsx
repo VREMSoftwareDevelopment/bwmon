@@ -17,7 +17,7 @@
  */
 
 import { useMemo } from 'react';
-import type { ChangeEventHandler, MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { Box, Paper, TableContainer } from '@mui/material';
 import { CellInfo, ErrorMessage, Loading, Pagination, Toolbar, UsageTable } from '@components';
 import type { UsageSummary } from '@services';
@@ -36,19 +36,10 @@ const cellInfos: CellInfo<UsageSummary>[] = [
     new CellInfo<UsageSummary>('days', false, 'left', 'Days', true),
 ];
 
-const rowsPerPageMin = 20;
-
 const UsageByYear = () => {
     const { data, loading, error } = useUsageByYear();
-    const { page, setPage, rowsPerPage, setRowsPerPage } = usePagination(rowsPerPageMin);
+    const { page, rowsPerPage, pagination } = usePagination(data ? data.length : 0, 'year');
     const { ascending, setAscending, orderBy, setOrderBy } = useSortDesc(yearCell.id);
-
-    const handlePageChange = (event: MouseEvent<HTMLButtonElement> | null, newPage: number) => setPage(newPage);
-
-    const handleRowsPerPageChange: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement> = (event) => {
-        setRowsPerPage(Number(event.target.value));
-        setPage(0);
-    };
 
     const handleRequestSort = (event: MouseEvent<unknown>, property: string) => {
         setAscending(isAscending(orderBy, property, ascending));
@@ -65,22 +56,14 @@ const UsageByYear = () => {
         [sortedData, page, rowsPerPage]
     );
 
-    const paginationProps = {
-        'data-testid': 'year-pagination-id',
-        id: 'year-pagination-id',
-        count: data ? data.length : 0,
-        minimum: rowsPerPageMin,
-        rowsPerPage,
-        page,
-        onPageChange: handlePageChange,
-        onRowsPerPageChange: handleRowsPerPageChange,
-    };
     const headerProps = {
         onRequestSort: handleRequestSort,
         ascending,
         orderBy,
     };
+
     const bodyProps = { values: paginatedData };
+
     const displayData = () =>
         data ? (
             <UsageTable prefix="year" cellInfos={cellInfos} headerProps={headerProps} bodyProps={bodyProps} showFooter={false} />
@@ -93,7 +76,7 @@ const UsageByYear = () => {
             <TableContainer>
                 <Toolbar data-testid="year-toolbar">
                     <Box sx={{ marginLeft: 'auto' }}>
-                        <Pagination component="div" {...paginationProps} />
+                        <Pagination component="div" data-testid="year-pagination-id" id="year-pagination-id" {...pagination} />
                     </Box>
                 </Toolbar>
                 {displayData()}

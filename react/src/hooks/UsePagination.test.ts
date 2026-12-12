@@ -17,30 +17,70 @@
  */
 
 import { act, renderHook, waitFor } from '@testing-library/react';
+import type { ChangeEvent } from 'react';
 import usePagination from './UsePagination';
+import { clearMemories } from './Memory';
 
 describe('UsePagination', () => {
+    beforeEach(() => clearMemories());
+
     it('should initialize', async () => {
-        const { result } = renderHook(() => usePagination(10));
+        const { result } = renderHook(() => usePagination(50));
         await waitFor(() => {
             expect(result.current.page).toEqual(0);
-            expect(result.current.rowsPerPage).toEqual(10);
+            expect(result.current.rowsPerPage).toEqual(12);
+            expect(result.current.pagination).toMatchObject({ count: 50, minimum: 12, page: 0, rowsPerPage: 12 });
         });
     });
 
     it('changing page should change page', async () => {
-        const { result } = renderHook(() => usePagination(10));
+        const { result } = renderHook(() => usePagination(50));
         await waitFor(() => {
             act(() => result.current.setPage(2));
             expect(result.current.page).toEqual(2);
+            expect(result.current.pagination.page).toEqual(2);
         });
     });
 
-    it('changing rowsPerPage should change rowsPerPage', async () => {
-        const { result } = renderHook(() => usePagination(10));
-        await waitFor(() => {
-            act(() => result.current.setRowsPerPage(20));
-            expect(result.current.rowsPerPage).toEqual(20);
-        });
+    it('onPageChange should change page', () => {
+        const { result } = renderHook(() => usePagination(50));
+        act(() => result.current.pagination.onPageChange(null, 3));
+        expect(result.current.page).toEqual(3);
+    });
+
+    it('onRowsPerPageChange should change rowsPerPage and reset page', () => {
+        const { result } = renderHook(() => usePagination(50));
+        act(() => result.current.setPage(2));
+        act(() => result.current.pagination.onRowsPerPageChange({ target: { value: '20' } } as ChangeEvent<HTMLInputElement>));
+        expect(result.current.rowsPerPage).toEqual(20);
+        expect(result.current.pagination.rowsPerPage).toEqual(20);
+        expect(result.current.page).toEqual(0);
+    });
+
+    const changeRowsPerPage = (result: { current: ReturnType<typeof usePagination> }, value: string) =>
+        act(() => result.current.pagination.onRowsPerPageChange({ target: { value } } as ChangeEvent<HTMLInputElement>));
+
+    it('remembers rowsPerPage between mounts that share a key', () => {
+        const first = renderHook(() => usePagination(50, 'shared'));
+        changeRowsPerPage(first.result, '24');
+        first.unmount();
+        const second = renderHook(() => usePagination(50, 'shared'));
+        expect(second.result.current.rowsPerPage).toEqual(24);
+        expect(second.result.current.page).toEqual(0);
+    });
+
+    it('does not share rowsPerPage between different keys', () => {
+        const first = renderHook(() => usePagination(50, 'one'));
+        changeRowsPerPage(first.result, '24');
+        const second = renderHook(() => usePagination(50, 'two'));
+        expect(second.result.current.rowsPerPage).toEqual(12);
+    });
+
+    it('does not remember rowsPerPage without a key', () => {
+        const first = renderHook(() => usePagination(50));
+        changeRowsPerPage(first.result, '24');
+        first.unmount();
+        const second = renderHook(() => usePagination(50));
+        expect(second.result.current.rowsPerPage).toEqual(12);
     });
 });

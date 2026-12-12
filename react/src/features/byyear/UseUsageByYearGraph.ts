@@ -19,21 +19,26 @@
 import { useState, useEffect } from 'react';
 import type { ApexAxisChartSeries, ApexOptions } from 'apexcharts';
 import { toGBytes } from '@utils';
+import { usePagination } from '@hooks';
+import type { PaginationControls } from '@hooks';
 import { useUsageByYear } from '.';
 
 interface UsageByYearGraphState {
     options: ApexOptions;
     series: ApexAxisChartSeries;
     loading: boolean;
+    pagination: PaginationControls;
 }
 
 const useUsageByYearGraph = (): UsageByYearGraphState => {
     const { data, loading } = useUsageByYear();
+    const { page, rowsPerPage, pagination } = usePagination(data ? data.length : 0, 'year');
     const [options, setOptions] = useState<ApexOptions>({});
     const [series, setSeries] = useState<ApexAxisChartSeries>([]);
 
     useEffect(() => {
         if (data) {
+            const pageData = data.slice(page * rowsPerPage, (page + 1) * rowsPerPage);
             setOptions({
                 chart: {
                     id: 'usage-by-year',
@@ -42,20 +47,20 @@ const useUsageByYearGraph = (): UsageByYearGraphState => {
                     },
                 },
                 xaxis: {
-                    categories: data.map((element) => element.id).reverse(),
+                    categories: pageData.map((element) => element.id),
                 },
             });
 
             setSeries([
                 {
                     name: 'Total Usage',
-                    data: data.map((element) => Math.round(toGBytes(element.total))).reverse(),
+                    data: pageData.map((element) => Math.round(toGBytes(element.total))),
                 },
             ]);
         }
-    }, [data]);
+    }, [data, page, rowsPerPage]);
 
-    return { options, series, loading };
+    return { options, series, loading, pagination };
 };
 
 export default useUsageByYearGraph;

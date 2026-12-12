@@ -23,6 +23,7 @@ import { useState, useEffect } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { API } from '@services';
 import { toErrorMessage } from '@utils';
+import { createMemory } from './Memory';
 
 type YearState = {
     years: number[] | undefined;
@@ -32,7 +33,10 @@ type YearState = {
     error: string | null;
 };
 
-const useYear = (): YearState => {
+const rememberedYear = createMemory<number>();
+
+// views using the same key restore the year they last had selected
+const useYear = (key?: string): YearState => {
     const [years, setYears] = useState<number[]>();
     const [year, setYear] = useState<number>();
     const [loading, setLoading] = useState(true);
@@ -44,7 +48,8 @@ const useYear = (): YearState => {
                 setError(null);
                 const years = await API.getYears();
                 setYears(years);
-                setYear(years[0]);
+                const saved = key ? rememberedYear.get(key) : undefined;
+                setYear(saved ?? years[0]);
             } catch (err) {
                 setError(toErrorMessage(err));
             } finally {
@@ -52,7 +57,13 @@ const useYear = (): YearState => {
             }
         }
         fetch();
-    }, []);
+    }, [key]);
+
+    useEffect(() => {
+        if (key && year) {
+            rememberedYear.set(key, year);
+        }
+    }, [key, year]);
 
     return { years, year, setYear, loading, error };
 };

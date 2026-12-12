@@ -16,37 +16,65 @@
  * Bandwidth Monitor
  */
 
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import type { ChangeEvent } from 'react';
+import { clearMemories } from '@hooks/Memory';
 import useUsageByYearGraph from './UseUsageByYearGraph';
 
 vi.mock('@services/Usage');
 
 describe('UseUsageByYearGraph', () => {
-    it('should initialize', async () => {
-        const expectedOptions = {
-            chart: {
-                id: 'usage-by-year',
-                toolbar: {
-                    show: false,
-                },
+    const expectedOptions = (categories: number[]) => ({
+        chart: {
+            id: 'usage-by-year',
+            toolbar: {
+                show: false,
             },
-            xaxis: {
-                categories: [2011, 2012, 2013],
-            },
-        };
+        },
+        xaxis: {
+            categories,
+        },
+    });
 
+    beforeEach(() => clearMemories());
+
+    it('should initialize', async () => {
         const expectedSeries = [
             {
                 name: 'Total Usage',
-                data: [151, 437, 640],
+                data: [640, 437, 151],
             },
         ];
 
         const { result } = renderHook(useUsageByYearGraph);
         await waitFor(() => {
-            expect(result.current.options).toEqual(expectedOptions);
+            expect(result.current.options).toEqual(expectedOptions([2013, 2012, 2011]));
             expect(result.current.series).toEqual(expectedSeries);
             expect(result.current.loading).toBeFalsy();
+            expect(result.current.pagination).toMatchObject({ count: 3, minimum: 12, rowsPerPage: 12, page: 0 });
+        });
+    });
+
+    it('should show the newest years on the first page and older years on the next', async () => {
+        const { result } = renderHook(useUsageByYearGraph);
+        await waitFor(() => expect(result.current.pagination.count).toBe(3));
+
+        act(() => {
+            result.current.pagination.onRowsPerPageChange({ target: { value: '2' } } as ChangeEvent<HTMLInputElement>);
+        });
+        await waitFor(() => {
+            expect(result.current.pagination).toMatchObject({ rowsPerPage: 2, page: 0 });
+            expect(result.current.options).toEqual(expectedOptions([2013, 2012]));
+            expect(result.current.series).toEqual([{ name: 'Total Usage', data: [640, 437] }]);
+        });
+
+        act(() => {
+            result.current.pagination.onPageChange(null, 1);
+        });
+        await waitFor(() => {
+            expect(result.current.pagination.page).toBe(1);
+            expect(result.current.options).toEqual(expectedOptions([2011]));
+            expect(result.current.series).toEqual([{ name: 'Total Usage', data: [151] }]);
         });
     });
 });

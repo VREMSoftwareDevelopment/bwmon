@@ -19,7 +19,8 @@
 import { render, screen, within, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
-import { usePagination, useSortAsc } from '@hooks';
+import { useSortAsc } from '@hooks';
+import { clearMemories } from '@hooks/Memory';
 import { Search } from '@components';
 import { fromIPv4 } from '@utils';
 import UsageByUser from './UsageByUser';
@@ -28,23 +29,17 @@ import { elementById } from '@test-utils';
 
 vi.mock('@components/inputs/Search');
 vi.mock('@features/byuser/UseUsageByUser');
-vi.mock('@hooks/UsePagination');
 vi.mock('@hooks/UseSort');
 
 describe('UsageByUser', () => {
     beforeEach(() => {
+        clearMemories();
         vi.mocked(useUsageByUser).mockReturnValue(hookState);
         vi.mocked(useSortAsc).mockReturnValue({
             ascending: true,
             setAscending: vi.fn(),
             orderBy: 'IP',
             setOrderBy: vi.fn(),
-        });
-        vi.mocked(usePagination).mockReturnValue({
-            page: 0,
-            setPage: vi.fn(),
-            rowsPerPage: 20,
-            setRowsPerPage: vi.fn(),
         });
     });
 
@@ -109,24 +104,24 @@ describe('UsageByUser', () => {
         expect(getByText('0.001')).toBeInTheDocument();
     });
 
-    it('renders table body row 20', () => {
+    it('renders table body row 12', () => {
         renderComponent();
-        const container = screen.getByTestId('user-data-19');
+        const container = screen.getByTestId('user-data-11');
         expect(container).toBeInTheDocument();
         const { getByText } = within(container);
-        expect(getByText('192.168.0.32')).toBeInTheDocument();
-        expect(getByText('32:00:00:00:00:00')).toBeInTheDocument();
-        expect(getByText('User32')).toBeInTheDocument();
-        expect(getByText('20.000')).toBeInTheDocument();
-        expect(getByText('2.000')).toBeInTheDocument();
-        expect(getByText('22.000')).toBeInTheDocument();
-        expect(getByText('200.0%')).toBeInTheDocument();
-        expect(getByText('0.200')).toBeInTheDocument();
+        expect(getByText('192.168.0.23')).toBeInTheDocument();
+        expect(getByText('23:00:00:00:00:00')).toBeInTheDocument();
+        expect(getByText('User23')).toBeInTheDocument();
+        expect(getByText('3.000')).toBeInTheDocument();
+        expect(getByText('0.300')).toBeInTheDocument();
+        expect(getByText('3.300')).toBeInTheDocument();
+        expect(getByText('30.0%')).toBeInTheDocument();
+        expect(getByText('0.030')).toBeInTheDocument();
     });
 
-    it('does not render table body row 21', () => {
+    it('does not render table body row 13', () => {
         renderComponent();
-        const container = screen.queryByTestId('user-data-20');
+        const container = screen.queryByTestId('user-data-12');
         expect(container).not.toBeInTheDocument();
     });
 
@@ -149,28 +144,29 @@ describe('UsageByUser', () => {
         expect(container).toBeInTheDocument();
         expect(screen.getByTestId('user-toolbar')).toContainElement(container);
         const { getByText } = within(container);
-        expect(getByText('1–20 of 27')).toBeInTheDocument();
+        expect(getByText('1–12 of 27')).toBeInTheDocument();
     });
 
     it('handles next page change', () => {
         renderComponent();
         const container = screen.getByLabelText('next page');
         fireEvent.click(container);
-        expect(usePagination(20).setPage).toHaveBeenCalledWith(1);
+        expect(screen.getByText('13–24 of 27')).toBeInTheDocument();
     });
 
     it('handles last page change', () => {
         renderComponent();
         const container = screen.getByLabelText('last page');
         fireEvent.click(container);
-        expect(usePagination(20).setPage).toHaveBeenCalledWith(1);
+        expect(screen.getByText('25–27 of 27')).toBeInTheDocument();
     });
 
     it('handles rows per page change', () => {
         renderComponent();
         const container = screen.getByLabelText('rows per page');
         fireEvent.change(container, { target: { value: '27' } });
-        expect(usePagination(20).setRowsPerPage).toHaveBeenCalledWith(27);
+        expect(screen.getByText('1–27 of 27')).toBeInTheDocument();
+        expect(screen.getByTestId('user-data-26')).toBeInTheDocument();
     });
 
     it('handles sort by IP', () => {
@@ -240,29 +236,20 @@ describe('UsageByUser', () => {
     });
 
     it('returns the correct number of rows for the first page', () => {
-        vi.mocked(usePagination).mockReturnValue({
-            page: 0,
-            setPage: vi.fn(),
-            rowsPerPage: 2,
-            setRowsPerPage: vi.fn(),
-        });
         renderComponent();
         expect(screen.getByTestId('user-data-0')).toHaveTextContent('11:00:00:00:00:00');
         expect(screen.getByTestId('user-data-1')).toHaveTextContent('12:00:00:00:00:00');
-        expect(screen.queryByTestId('user-data-3')).not.toBeInTheDocument();
+        expect(screen.getByTestId('user-data-11')).toBeInTheDocument();
+        expect(screen.queryByTestId('user-data-12')).not.toBeInTheDocument();
     });
 
     it('returns the correct rows for the second page', () => {
-        vi.mocked(usePagination).mockReturnValue({
-            page: 1,
-            setPage: vi.fn(),
-            rowsPerPage: 2,
-            setRowsPerPage: vi.fn(),
-        });
         renderComponent();
-        expect(screen.getByTestId('user-data-0')).toHaveTextContent('13:00:00:00:00:00');
-        expect(screen.getByTestId('user-data-1')).toHaveTextContent('14:00:00:00:00:00');
-        expect(screen.queryByTestId('user-data-3')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByLabelText('next page'));
+        expect(screen.getByTestId('user-data-0')).toHaveTextContent('24:00:00:00:00:00');
+        expect(screen.getByTestId('user-data-1')).toHaveTextContent('25:00:00:00:00:00');
+        expect(screen.getByTestId('user-data-11')).toHaveTextContent('36:00:00:00:00:00');
+        expect(screen.queryByTestId('user-data-12')).not.toBeInTheDocument();
     });
 
     it('returns no rows if data.usage is empty', () => {

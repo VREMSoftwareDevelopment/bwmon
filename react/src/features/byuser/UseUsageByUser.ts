@@ -25,6 +25,7 @@ import { API } from '@services';
 import type { Data, UsageResult } from '@services';
 import { useYearMonth } from '@hooks';
 import { toErrorMessage } from '@utils';
+import { createMemory } from '@hooks/Memory';
 
 interface UsageByUserState {
     years: number[] | undefined;
@@ -40,13 +41,29 @@ interface UsageByUserState {
     error: string | null;
 }
 
+const rememberedFilter = createMemory<string>();
+const memoryKey = 'user';
+
 const useUsageByUser = (): UsageByUserState => {
-    const { years, year, setYear, months, month, setMonth, loading: yearMonthLoading, error: yearMonthError } = useYearMonth();
-    const [filter, setFilter] = useState('');
+    const {
+        years,
+        year,
+        setYear,
+        months,
+        month,
+        setMonth,
+        loading: yearMonthLoading,
+        error: yearMonthError,
+    } = useYearMonth(memoryKey);
+    const [filter, setFilter] = useState(() => rememberedFilter.get(memoryKey) ?? '');
     const deferredFilter = useDeferredValue(filter);
     const [data, setData] = useState<UsageResult<Data>>();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        rememberedFilter.set(memoryKey, filter);
+    }, [filter]);
 
     useEffect(() => {
         async function fetch(selectedYear: number, selectedMonth: string) {

@@ -41,6 +41,14 @@ describe('UsageByUserGraph', () => {
         filter: '',
         setFilter: vi.fn(),
         loading: false,
+        pagination: {
+            count: 3,
+            minimum: 12,
+            rowsPerPage: 12,
+            page: 0,
+            onPageChange: vi.fn(),
+            onRowsPerPageChange: vi.fn(),
+        },
     };
 
     beforeEach(() => {
@@ -110,6 +118,18 @@ describe('UsageByUserGraph', () => {
         expect(screen.getByTestId('test-graph-id')).toHaveTextContent('Graph');
         expect(screen.getByTestId('test-graph-id')).toHaveTextContent('{"chart":{"id":"test-chart"}}');
         expect(screen.getByTestId('test-graph-id')).toHaveTextContent('[{"name":"test-series","data":[1,2,3]}]');
+    });
+
+    it('renders pagination and passes page changes to the hook', () => {
+        const onPageChange = vi.fn();
+        vi.mocked(useUsageByUserGraph).mockReturnValue({
+            ...data,
+            pagination: { ...data.pagination, count: 30, onPageChange },
+        });
+        renderComponent();
+        expect(within(screen.getByTestId('user-graph-toolbar')).getByTestId('user-graph-pagination-id')).toBeInTheDocument();
+        fireEvent.click(screen.getByLabelText('next page'));
+        expect(onPageChange).toHaveBeenCalledWith(expect.anything(), 1);
     });
 
     it('handles user filter change', () => {

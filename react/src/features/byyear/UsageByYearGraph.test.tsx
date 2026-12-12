@@ -16,7 +16,7 @@
  * Bandwidth Monitor
  */
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import UsageByYearGraph from './UsageByYearGraph';
@@ -30,6 +30,14 @@ describe('UsageByYearGraph', () => {
         options: {},
         series: [],
         loading: false,
+        pagination: {
+            count: 3,
+            minimum: 12,
+            rowsPerPage: 12,
+            page: 0,
+            onPageChange: vi.fn(),
+            onRowsPerPageChange: vi.fn(),
+        },
     };
 
     beforeEach(() => {
@@ -54,6 +62,18 @@ describe('UsageByYearGraph', () => {
     it('renders graph when data is loaded', () => {
         renderComponent();
         expect(screen.getByTestId('test-graph-id')).toBeInTheDocument();
+    });
+
+    it('renders pagination and passes page changes to the hook', () => {
+        const onPageChange = vi.fn();
+        vi.mocked(useUsageByYearGraph).mockReturnValue({
+            ...data,
+            pagination: { ...data.pagination, count: 30, onPageChange },
+        });
+        renderComponent();
+        expect(screen.getByTestId('year-graph-toolbar')).toBeInTheDocument();
+        fireEvent.click(screen.getByLabelText('next page'));
+        expect(onPageChange).toHaveBeenCalledWith(expect.anything(), 1);
     });
 
     it('displays correct graph options and series', () => {

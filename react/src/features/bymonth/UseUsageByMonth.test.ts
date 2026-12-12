@@ -19,12 +19,17 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import useUsageByMonth from './UseUsageByMonth';
 import { API } from '@services';
+import { clearMemories } from '@hooks/Memory';
 
 vi.mock('@services/Usage');
 
 describe('UseUsageByMonth', () => {
     const expectedYears = [2013, 2012, 2011];
     const expectedYearsCount = 3;
+
+    beforeEach(() => {
+        clearMemories();
+    });
 
     afterEach(() => {
         vi.restoreAllMocks();
@@ -150,5 +155,16 @@ describe('UseUsageByMonth', () => {
         expect(result.current.data).toBeUndefined();
         expect(result.current.error).toBeNull();
         expect(getUsageByMonth).not.toHaveBeenCalled();
+    });
+
+    it('should remember year after remount', async () => {
+        const first = renderHook(useUsageByMonth);
+        await waitFor(() => expect(first.result.current.year).toEqual(expectedYears[0]));
+        act(() => first.result.current.setYear(2011));
+        await waitFor(() => expect(first.result.current.year).toEqual(2011));
+        first.unmount();
+
+        const second = renderHook(useUsageByMonth);
+        await waitFor(() => expect(second.result.current.year).toEqual(2011));
     });
 });

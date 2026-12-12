@@ -20,20 +20,52 @@
  * Custom React hook for managing pagination state.
  */
 import { useState } from 'react';
-import type { Dispatch, SetStateAction } from 'react';
+import type { ChangeEventHandler, Dispatch, MouseEvent, SetStateAction } from 'react';
+import { createMemory } from './Memory';
 
-type PaginationState = {
+interface PaginationControls {
+    count: number;
+    minimum: number;
+    rowsPerPage: number;
+    page: number;
+    onPageChange: (event: MouseEvent<HTMLButtonElement> | null, newPage: number) => void;
+    onRowsPerPageChange: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>;
+}
+
+interface PaginationState {
     page: number;
     setPage: Dispatch<SetStateAction<number>>;
     rowsPerPage: number;
-    setRowsPerPage: Dispatch<SetStateAction<number>>;
-};
+    pagination: PaginationControls;
+}
 
-const usePagination = (rowsPerPageDefault: number): PaginationState => {
+const rowsPerPageMin = 12;
+
+const rememberedRowsPerPage = createMemory<number>();
+
+const usePagination = (count: number, key?: string): PaginationState => {
     const [page, setPage] = useState(0);
-    const [rowsPerPage, setRowsPerPage] = useState(rowsPerPageDefault);
+    const [rowsPerPage, setRowsPerPage] = useState(() => (key && rememberedRowsPerPage.get(key)) || rowsPerPageMin);
 
-    return { page, setPage, rowsPerPage, setRowsPerPage };
+    const onPageChange = (event: MouseEvent<HTMLButtonElement> | null, newPage: number) => setPage(newPage);
+
+    const onRowsPerPageChange: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement> = (event) => {
+        const value = Number(event.target.value);
+        if (key) {
+            rememberedRowsPerPage.set(key, value);
+        }
+        setRowsPerPage(value);
+        setPage(0);
+    };
+
+    return {
+        page,
+        setPage,
+        rowsPerPage,
+        pagination: { count, minimum: rowsPerPageMin, rowsPerPage, page, onPageChange, onRowsPerPageChange },
+    };
 };
+
+export type { PaginationControls, PaginationState };
 
 export default usePagination;

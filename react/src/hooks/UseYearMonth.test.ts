@@ -19,6 +19,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import useYearMonth from './UseYearMonth';
 import useYear from './UseYear';
+import { clearMemories } from './Memory';
 import { API } from '@services';
 
 vi.mock('@services/Usage');
@@ -26,6 +27,10 @@ vi.mock('./UseYear', { spy: true });
 
 describe('UseYearMonth', () => {
     const expectedYears = [2013, 2012, 2011];
+
+    beforeEach(() => {
+        clearMemories();
+    });
 
     afterEach(() => {
         vi.restoreAllMocks();
@@ -135,5 +140,48 @@ describe('UseYearMonth', () => {
         expect(result.current.year).toBeUndefined();
         expect(result.current.months).toBeUndefined();
         expect(getMonths).not.toHaveBeenCalled();
+    });
+
+    it('should remember year and month for views sharing a key', async () => {
+        const first = renderHook(() => useYearMonth('test'));
+        await waitFor(() => expect(first.result.current.month).toEqual('November'));
+        act(() => first.result.current.setYear(2011));
+        await waitFor(() => expect(first.result.current.month).toEqual('December'));
+        act(() => first.result.current.setMonth('June'));
+        await waitFor(() => expect(first.result.current.month).toEqual('June'));
+        first.unmount();
+
+        const second = renderHook(() => useYearMonth('test'));
+        await waitFor(() => {
+            expect(second.result.current.year).toEqual(2011);
+            expect(second.result.current.month).toEqual('June');
+        });
+    });
+
+    it('should select first month when remembered year was changed', async () => {
+        const first = renderHook(() => useYearMonth('test'));
+        await waitFor(() => expect(first.result.current.month).toEqual('November'));
+        act(() => first.result.current.setMonth('January'));
+        await waitFor(() => expect(first.result.current.month).toEqual('January'));
+        act(() => first.result.current.setYear(2011));
+        await waitFor(() => expect(first.result.current.month).toEqual('December'));
+        first.unmount();
+
+        const second = renderHook(() => useYearMonth('test'));
+        await waitFor(() => {
+            expect(second.result.current.year).toEqual(2011);
+            expect(second.result.current.month).toEqual('December');
+        });
+    });
+
+    it('should not remember month without a key', async () => {
+        const first = renderHook(() => useYearMonth());
+        await waitFor(() => expect(first.result.current.month).toEqual('November'));
+        act(() => first.result.current.setMonth('January'));
+        await waitFor(() => expect(first.result.current.month).toEqual('January'));
+        first.unmount();
+
+        const second = renderHook(() => useYearMonth());
+        await waitFor(() => expect(second.result.current.month).toEqual('November'));
     });
 });

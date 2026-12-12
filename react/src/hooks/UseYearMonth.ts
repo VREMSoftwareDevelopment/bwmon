@@ -19,11 +19,12 @@
 /**
  * Custom React hook for managing year and month selection.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { API } from '@services';
 import { useYear } from '@hooks';
 import { toErrorMessage } from '@utils';
+import { createMemory } from './Memory';
 
 type YearMonthState = {
     years: number[] | undefined;
@@ -36,12 +37,21 @@ type YearMonthState = {
     error: string | null;
 };
 
-const useYearMonth = (): YearMonthState => {
-    const { years, year, setYear, loading: yearLoading, error: yearError } = useYear();
+interface Selection {
+    year: number;
+    month: string;
+}
+
+const rememberedSelection = createMemory<Selection>();
+
+// views using the same key restore the year and month they last had selected
+const useYearMonth = (key?: string): YearMonthState => {
+    const { years, year, setYear, loading: yearLoading, error: yearError } = useYear(key);
     const [months, setMonths] = useState<string[]>();
     const [month, setMonth] = useState<string>();
     const [monthsLoading, setMonthsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const monthsYear = useRef<number | undefined>(undefined);
 
     useEffect(() => {
         async function fetch(selectedYear: number) {
@@ -49,8 +59,10 @@ const useYearMonth = (): YearMonthState => {
                 setMonthsLoading(true);
                 setError(null);
                 const months = await API.getMonths(selectedYear);
+                const saved = key ? rememberedSelection.get(key) : undefined;
+                monthsYear.current = selectedYear;
                 setMonths(months);
-                setMonth(months[0]);
+                setMonth(saved?.year === selectedYear ? saved.month : months[0]);
             } catch (err) {
                 setError(toErrorMessage(err));
             } finally {
@@ -60,7 +72,14 @@ const useYearMonth = (): YearMonthState => {
         if (year) {
             fetch(year);
         }
-    }, [year]);
+    }, [key, year]);
+
+    useEffect(() => {
+        // skip while the month still belongs to the previously selected year
+        if (key && year && month && monthsYear.current === year) {
+            rememberedSelection.set(key, { year, month });
+        }
+    }, [key, year, month]);
 
     return { years, year, setYear, months, month, setMonth, loading: yearLoading || monthsLoading, error: yearError || error };
 };

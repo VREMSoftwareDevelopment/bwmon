@@ -20,6 +20,8 @@ import { useState, useEffect } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { ApexAxisChartSeries, ApexOptions } from 'apexcharts';
 import { toIPv4, toGBytes } from '@utils';
+import { usePagination } from '@hooks';
+import type { PaginationControls } from '@hooks';
 import { useUsageByUser } from '.';
 
 interface UsageByUserGraphState {
@@ -34,15 +36,22 @@ interface UsageByUserGraphState {
     filter: string;
     setFilter: Dispatch<SetStateAction<string>>;
     loading: boolean;
+    pagination: PaginationControls;
 }
 
 const useUsageByUserGraph = (): UsageByUserGraphState => {
     const { years, year, setYear, months, month, setMonth, filter, setFilter, data, loading } = useUsageByUser();
+    const { page, setPage, rowsPerPage, pagination } = usePagination(data ? data.usage.length : 0, 'user');
     const [options, setOptions] = useState<ApexOptions>({});
     const [series, setSeries] = useState<ApexAxisChartSeries>([]);
 
     useEffect(() => {
+        setPage(0);
+    }, [year, month, filter, setPage]);
+
+    useEffect(() => {
         if (data) {
+            const pageData = data.usage.slice(page * rowsPerPage, (page + 1) * rowsPerPage);
             setOptions({
                 chart: {
                     id: 'usage-by-user',
@@ -51,20 +60,20 @@ const useUsageByUserGraph = (): UsageByUserGraphState => {
                     },
                 },
                 xaxis: {
-                    categories: data.usage.map((element) => toIPv4(element.IP)),
+                    categories: pageData.map((element) => toIPv4(element.IP)),
                 },
             });
 
             setSeries([
                 {
                     name: 'Total Usage',
-                    data: data.usage.map((element) => Number(toGBytes(element.total).toFixed(1))),
+                    data: pageData.map((element) => Number(toGBytes(element.total).toFixed(1))),
                 },
             ]);
         }
-    }, [data]);
+    }, [data, page, rowsPerPage]);
 
-    return { options, series, years, year, setYear, months, month, setMonth, filter, setFilter, loading };
+    return { options, series, years, year, setYear, months, month, setMonth, filter, setFilter, loading, pagination };
 };
 
 export default useUsageByUserGraph;

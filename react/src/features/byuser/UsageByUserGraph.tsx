@@ -17,13 +17,14 @@
  */
 
 import type { ChangeEvent } from 'react';
-import { Paper } from '@mui/material';
+import { Box, Paper } from '@mui/material';
 import type { SelectChangeEvent } from '@mui/material';
-import { DropDown, Graph, Loading, Search, Toolbar } from '@components';
+import { DropDown, Graph, Loading, Pagination, Search, Toolbar } from '@components';
 import { useUsageByUserGraph } from '.';
 
 const UsageByUserGraph = () => {
-    const { options, series, years, year, setYear, months, month, setMonth, setFilter, loading } = useUsageByUserGraph();
+    const { options, series, years, year, setYear, months, month, setMonth, filter, setFilter, loading, pagination } =
+        useUsageByUserGraph();
 
     const handleChangeYear = (event: SelectChangeEvent<number>) => setYear(event.target.value);
 
@@ -34,7 +35,7 @@ const UsageByUserGraph = () => {
     return (
         <Paper>
             <Loading isLoading={loading} />
-            <Toolbar>
+            <Toolbar data-testid="user-graph-toolbar">
                 <DropDown
                     data-testid="user-year-graph"
                     id="user-year-graph"
@@ -49,7 +50,15 @@ const UsageByUserGraph = () => {
                     items={months}
                     value={month}
                 />
-                <Search data-testid="user-filter-graph" id="user-filter-graph" onChange={handleChangeFilter} />
+                <Search data-testid="user-filter-graph" id="user-filter-graph" value={filter} onChange={handleChangeFilter} />
+                <Box sx={{ marginLeft: 'auto' }}>
+                    <Pagination
+                        component="div"
+                        data-testid="user-graph-pagination-id"
+                        id="user-graph-pagination-id"
+                        {...pagination}
+                    />
+                </Box>
             </Toolbar>
             <Graph options={options} series={series} />
         </Paper>

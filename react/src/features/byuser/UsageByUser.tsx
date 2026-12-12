@@ -17,7 +17,7 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import type { ChangeEvent, ChangeEventHandler, MouseEvent } from 'react';
+import type { ChangeEvent, MouseEvent } from 'react';
 import { Box, Paper, TableContainer } from '@mui/material';
 import type { SelectChangeEvent } from '@mui/material';
 import { CellInfo, DropDown, ErrorMessage, Loading, Pagination, Search, Toolbar, UsageTable } from '@components';
@@ -44,19 +44,10 @@ const cellInfos: CellInfo<UserRow>[] = [
     new CellInfo<UserRow>('lastSeen', false, 'left', 'Last Seen', false, timeToDate),
 ];
 
-const rowsPerPageMin = 20;
-
 const UsageByUser = () => {
     const { years, year, setYear, months, month, setMonth, filter, setFilter, data, loading, error } = useUsageByUser();
-    const { page, setPage, rowsPerPage, setRowsPerPage } = usePagination(rowsPerPageMin);
+    const { page, setPage, rowsPerPage, pagination } = usePagination(data?.usage ? data.usage.length : 0, 'user');
     const { ascending, setAscending, orderBy, setOrderBy } = useSortAsc(ipCell.id);
-
-    const handlePageChange = (event: MouseEvent<HTMLButtonElement> | null, newPage: number) => setPage(newPage);
-
-    const handleRowsPerPageChange: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement> = (event) => {
-        setRowsPerPage(Number(event.target.value));
-        setPage(0);
-    };
 
     const handleChangeYear = (event: SelectChangeEvent<number>) => setYear(event.target.value);
 
@@ -83,16 +74,6 @@ const UsageByUser = () => {
         [sortedData, page, rowsPerPage]
     );
 
-    const paginationProps = {
-        'data-testid': 'user-pagination-id',
-        id: 'user-pagination-id',
-        count: data && data.usage ? data.usage.length : 0,
-        minimum: rowsPerPageMin,
-        rowsPerPage,
-        page,
-        onPageChange: handlePageChange,
-        onRowsPerPageChange: handleRowsPerPageChange,
-    };
     const headerProps = {
         onRequestSort: handleRequestSort,
         ascending,
@@ -119,9 +100,9 @@ const UsageByUser = () => {
                 <Toolbar data-testid="user-toolbar">
                     <DropDown data-testid="user-year" id="user-year" onChange={handleChangeYear} items={years} value={year} />
                     <DropDown data-testid="user-month" id="user-month" onChange={handleChangeMonth} items={months} value={month} />
-                    <Search data-testid="user-filter" id="user-filter" onChange={handleChangeFilter} />
+                    <Search data-testid="user-filter" id="user-filter" value={filter} onChange={handleChangeFilter} />
                     <Box sx={{ marginLeft: 'auto' }}>
-                        <Pagination component="div" {...paginationProps} />
+                        <Pagination component="div" data-testid="user-pagination-id" id="user-pagination-id" {...pagination} />
                     </Box>
                 </Toolbar>
                 {displayData()}

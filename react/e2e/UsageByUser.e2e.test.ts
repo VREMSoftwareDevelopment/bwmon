@@ -38,42 +38,42 @@ test.describe('UsageByUser e2e', () => {
 
     test('should have table', async ({ page }) => {
         const innerTexts = await getTBodyRowTexts(page);
-        expect(innerTexts.length).toEqual(20);
+        expect(innerTexts.length).toEqual(12);
         expect((innerTexts[0] ?? '').length).toBeGreaterThan(0);
     });
 
     test('should sort by IP ascending', async ({ page }) => {
         const innerTexts = await getTBodyRowTexts(page);
         expect(innerTexts[0]).toContain('192.168.1.10\t00:1C:25:27:9B:AE\tCOMPUTER-3\t15.004\t0.973\t15.978\t18.3%\t0.533\t30');
-        expect(innerTexts[19]).toContain('192.168.1.120\t00:26:6C:A8:EE:D6\tCOMPUTER-21\t0.089\t0.003\t0.092\t0.1%\t0.003\t30');
+        expect(innerTexts[11]).toContain('192.168.1.24\t00:27:10:0E:B5:60\tCOMPUTER-4\t19.689\t1.621\t21.310\t24.4%\t0.710\t30');
     });
 
     test('should sort by IP descending', async ({ page }) => {
         await page.locator('#user-IP > span').click();
         const innerTexts = await getTBodyRowTexts(page);
         expect(innerTexts[0]).toContain('192.168.2.146\t0C:EE:E6:80:C8:8C\tCOMPUTER-27\t0.573\t0.025\t0.597\t0.7%\t0.020\t30');
-        expect(innerTexts[19]).toContain('192.168.1.20\t00:1A:E9:92:A5:5F\tCOMPUTER-8\t0.023\t0.000\t0.024\t0.0%\t0.001\t30');
+        expect(innerTexts[11]).toContain('192.168.1.28\t94:EB:CD:3D:82:CD\tCOMPUTER-14\t0.000\t0.000\t0.000\t0.0%\t0.000\t30');
     });
 
     test('should sort by MAC', async ({ page }) => {
         await page.locator('#user-MAC > span').click();
         const innerTexts = await getTBodyRowTexts(page);
         expect(innerTexts[0]).toContain('192.168.1.28\t94:EB:CD:3D:82:CD\tCOMPUTER-14\t0.000\t0.000\t0.000\t0.0%\t0.000\t30');
-        expect(innerTexts[19]).toContain('192.168.1.20\t00:1A:E9:92:A5:5F\tCOMPUTER-8\t0.023\t0.000\t0.024\t0.0%\t0.001\t30');
+        expect(innerTexts[11]).toContain('192.168.2.146\t0C:EE:E6:80:C8:8C\tCOMPUTER-27\t0.573\t0.025\t0.597\t0.7%\t0.020\t30');
     });
 
     test('should sort by user', async ({ page }) => {
         await page.locator('#user-user > span').click();
         const innerTexts = await getTBodyRowTexts(page);
         expect(innerTexts[0]).toContain('192.168.1.15\t00:1A:A0:C7:19:08\tCOMPUTER-9\t27.175\t0.565\t27.740\t31.8%\t0.925\t30');
-        expect(innerTexts[19]).toContain('192.168.1.27\t10:D5:42:88:3F:A0\tCOMPUTER-16\t1.207\t0.067\t1.273\t1.5%\t0.042\t30');
+        expect(innerTexts[11]).toContain('192.168.1.110\t00:1A:A0:C7:19:08\tCOMPUTER-23\t0.000\t0.000\t0.000\t0.0%\t0.000\t30');
     });
 
     test('should sort by total', async ({ page }) => {
         await page.locator('#user-total > span').click();
         const innerTexts = await getTBodyRowTexts(page);
         expect(innerTexts[0]).toContain('192.168.1.15\t00:1A:A0:C7:19:08\tCOMPUTER-9\t27.175\t0.565\t27.740\t31.8%\t0.925\t30');
-        expect(innerTexts[19]).toContain('192.168.1.115\t00:1A:A0:C7:27:D5\tCOMPUTER-19\t0.077\t0.001\t0.078\t0.1%\t0.003\t30');
+        expect(innerTexts[11]).toContain('192.168.2.146\t0C:EE:E6:80:C8:8C\tCOMPUTER-27\t0.573\t0.025\t0.597\t0.7%\t0.020\t30');
     });
 
     test('should show different information when changing year', async ({ page }) => {
@@ -129,5 +129,31 @@ test.describe('UsageByUser e2e', () => {
         const footerInnerTexts = await getTHeadRowTexts(page);
         expect(footerInnerTexts.length).toEqual(2);
         expect(footerInnerTexts[1]).toEqual('Totals\t\t\t0.253\t0.006\t0.259\t\t0.009\t30\t\t');
+    });
+
+    test('should keep year, month and filter when switching to graph and back', async ({ page }) => {
+        await page.locator('#user-year').click();
+        await page.locator('li[data-value="2011"]').click();
+        await page.locator('#user-month').click();
+        await page.locator('li[data-value="August"]').click();
+        await page.locator('#user-filter').fill('11');
+        await expect(page.locator('tbody tr')).toHaveCount(3);
+
+        await page.locator('#usage-by-user-graph').click();
+        await expect(page.locator('#user-year-graph')).toHaveText('2011');
+        await expect(page.locator('#user-month-graph')).toHaveText('August');
+        await expect(page.locator('#user-filter-graph')).toHaveValue('11');
+
+        await page.locator('#usage-by-user').click();
+        await expect(page.locator('#user-year')).toHaveText('2011');
+        await expect(page.locator('#user-month')).toHaveText('August');
+        await expect(page.locator('#user-filter')).toHaveValue('11');
+    });
+
+    test('should keep rows per page when switching to graph', async ({ page }) => {
+        await page.locator('#select-rows-per-page-id').selectOption('27');
+
+        await page.locator('#usage-by-user-graph').click();
+        await expect(page.locator('#user-graph-pagination-id #select-rows-per-page-id')).toHaveValue('27');
     });
 });
