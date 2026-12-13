@@ -28,6 +28,7 @@ A simple shell script designed to run on [AsusWRT-Merlin](https://www.asuswrt-me
 - [Installation instructions](#installation-instructions)
 - [Note](#note)
 - [Build Instructions](#build-instructions)
+- [Reports](#reports)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -35,19 +36,22 @@ A simple shell script designed to run on [AsusWRT-Merlin](https://www.asuswrt-me
 
 - Per-user bandwidth monitoring
 - Usage reports by user/month/year
+- Tables and charts for visualizing usage
 
 ## Technical Features
 
-- Shell script for data collection
-- Web-based GUI for visualization
+- POSIX shell script for data collection (iptables based)
+- Web-based GUI (React, TypeScript, Material UI, ApexCharts)
+- Installable, offline-capable Progressive Web App (PWA)
 
 ## Project Structure
 
 ```
+.github/       # CI, release and CodeQL workflows
 react/         # Frontend React app (web GUI)
 server/        # Shell scripts and server-side install files
 screenshots/   # Example screenshots
-scripts/       # Release and utility scripts
+scripts/       # Release and utility scripts (release.sh builds the install package)
 README.md      # Project documentation
 AGENTS.md      # AI coding agent instructions
 LICENSE        # License file
@@ -59,11 +63,13 @@ LICENSE        # License file
 
 - AsusWRT-Merlin powered router (see [AsusWRT-Merlin](https://www.asuswrt-merlin.net/))
 - Hard disk or USB flash drive attached, formatted, and mounted
-- Node.js (for building the web GUI)
+- [Entware](https://github.com/Entware/Entware) installed on the router (`install.sh` installs `lighttpd` and `bc` from it)
+- Node.js (for building the web GUI; CI uses Node.js 26)
 
 ## Installation instructions:
 
-- Make sure that you have a harddisk or USB flash drive attached to router and it is formatted and mounted
+- Make sure that you have a hard disk or USB flash drive attached to router and it is formatted and mounted
+- Make sure that Entware is installed
 - Log into your router via _ssh_
 - To install application type the following command in _ssh_ terminal:
     - `cd /mnt/<mounted_name>/`
@@ -74,6 +80,12 @@ LICENSE        # License file
     - `chmod +x server/install.sh`
     - `./server/install.sh`
 - Visit `http://<your_router_ip>:<lighttpd_port>/bwmon/index.html` to view bandwidth usage statistics
+
+### Uninstall
+
+- Run `./server/uninstall.sh` from the folder where the package was extracted (stops the service and removes the installed files)
+
+See [server/README.md](server/README.md) for how the scripts work, the cron schedule, and the log location.
 
 ## Note:
 

@@ -95,6 +95,7 @@ YYYY-MM,IP,MAC,USER,USAGE_IN,USAGE_OUT,CREATE_TIME,UPDATE_TIME
 - **Use `bc` for math** - Shell has no built-in arithmetic for large numbers
 - **File locking** - Uses `/tmp/bwmon.lock` to prevent concurrent updates
 - **Flow Cache** - Disabled automatically for accurate packet counting
+- **ShellCheck** - CI runs `shellcheck -s sh server/*.sh`; scripts must pass
 
 ## Installation Paths
 
