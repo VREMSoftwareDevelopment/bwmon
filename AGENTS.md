@@ -1,7 +1,5 @@
 # AGENTS.md - AI Coding Agent Instructions
 
-> Universal instructions for AI coding agents (Copilot, Claude, Cursor, Codex, etc.)
-
 - See [README.md](README.md) for project overview, installation, and commands.
 - See [react/README.md](react/README.md) for frontend development commands.
 - See [server/README.md](server/README.md) for server scripts documentation.
@@ -29,46 +27,24 @@
     - `@ts-ignore`
     - non-null assertions (`!`) in production code
 - Use TypeScript interfaces for component props
-- Run `npm run pretty` before committing
+- Run `npm run pretty` and `npm run typecheck` before committing
 - All source files include the Apache 2.0 license header except approved entry points and barrel files
 
 ### Import Aliases
 
-Always use path aliases instead of relative imports.
-
-```typescript
-import Component from '@components/Component';
-import { useHook } from '@hooks/UseHook';
-import { service } from '@services/Service';
-import { util } from '@utils/Util';
-```
-
-Available aliases:
-
-- `@components`
-- `@hooks`
-- `@features`
-- `@services`
-- `@utils`
-- `@test-utils`
+Always use path aliases instead of relative imports: `@components`, `@hooks`, `@features`, `@services`, `@utils`, `@test-utils`.
 
 ## Architectural Constraints
 
 ### Frontend
 
 - Functional React components only
-- Do not introduce class components
-- Use React hooks for state and lifecycle management
+- Use `HashRouter`
 - Do not introduce Redux
 - Do not introduce React Context for application state
 - Use custom hooks for data-fetching logic
 - Use explicit return types on custom hooks
 - Continue using simple props-drilling patterns
-
-### Routing
-
-- Use `HashRouter`
-- Use `MemoryRouter` in tests
 
 ### Data & Services
 
@@ -88,20 +64,13 @@ Available aliases:
 
 ### Shell Scripts
 
-- Target environment: AsusWRT-Merlin routers
-- Prefer POSIX shell syntax where practical
+- POSIX shell only (see [Development Constraints](server/README.md#development-constraints))
 - Limit dependencies to tools available on AsusWRT-Merlin
 - Preserve compatibility with existing installations
-- Validate input before processing
-- Prefer reusable functions over duplicated code
 
 ### Data Format
 
-Usage records in `usage.db` (written by `server/bwmon.sh`, parsed by `react/src/services/Usage.ts` into `Data`) use the following format:
-
-```text
-YYYY-MM,IP,MAC,USER,USAGE_IN,USAGE_OUT,CREATE_TIME,UPDATE_TIME
-```
+Usage records in `usage.db` are written by `server/bwmon.sh` and parsed by `react/src/services/Usage.ts` into `Data`. See [Data Format](server/README.md#data-format) for the record format.
 
 `year`, `month`, `total`, `days` and `average` are derived by the UI, not stored.
 
@@ -117,16 +86,6 @@ Rules:
 
 ## Project-Specific Conventions
 
-### Tables
-
 - Use `CellInfo<T>` for table column metadata
-
-### In-Memory State
-
 - Selection memory is implemented in `hooks/Memory.ts`
 - Tests that depend on memory state should call `clearMemories()`
-
-## Build Constraints
-
-- Base path is `/bwmon/`
-- Run `npm run typecheck`

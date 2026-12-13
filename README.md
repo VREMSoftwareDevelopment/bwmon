@@ -17,21 +17,6 @@ A simple shell script designed to run on [AsusWRT-Merlin](https://www.asuswrt-me
 
 ---
 
-## Table of Contents
-
-- [Bandwidth Monitor](#bandwidth-monitor)
-- [Table of Contents](#table-of-contents)
-- [Software Features](#software-features)
-- [Technical Features](#technical-features)
-- [Project Structure](#project-structure)
-- [Requirements](#requirements)
-- [Installation instructions](#installation-instructions)
-- [Note](#note)
-- [Build Instructions](#build-instructions)
-- [Reports](#reports)
-- [Contributing](#contributing)
-- [License](#license)
-
 ## Software Features
 
 - Per-user bandwidth monitoring
@@ -41,7 +26,7 @@ A simple shell script designed to run on [AsusWRT-Merlin](https://www.asuswrt-me
 ## Technical Features
 
 - POSIX shell script for data collection (iptables based)
-- Web-based GUI (React, TypeScript, Material UI, ApexCharts)
+- Web-based GUI in React (see [react/README.md](react/README.md))
 - Installable, offline-capable Progressive Web App (PWA)
 
 ## Project Structure
@@ -64,12 +49,10 @@ LICENSE        # License file
 - AsusWRT-Merlin powered router (see [AsusWRT-Merlin](https://www.asuswrt-merlin.net/))
 - Hard disk or USB flash drive attached, formatted, and mounted
 - [Entware](https://github.com/Entware/Entware) installed on the router (`install.sh` installs `lighttpd` and `bc` from it)
-- Node.js (for building the web GUI; CI uses Node.js 26)
 
 ## Installation instructions:
 
-- Make sure that you have a hard disk or USB flash drive attached to router and it is formatted and mounted
-- Make sure that Entware is installed
+- Make sure that the router meets the [Requirements](#requirements)
 - Log into your router via _ssh_
 - To install application type the following command in _ssh_ terminal:
     - `cd /mnt/<mounted_name>/`
@@ -79,6 +62,7 @@ LICENSE        # License file
     - `tar -xzvf bwmon.tar.gz`
     - `chmod +x server/install.sh`
     - `./server/install.sh`
+- If `wget` reports _error getting response: Connection reset by peer_, add the option `--no-check-certificate`, or download the file from the web-site and copy it to the folder
 - Visit `http://<your_router_ip>:<lighttpd_port>/bwmon/index.html` to view bandwidth usage statistics
 
 ### Uninstall
@@ -87,17 +71,10 @@ LICENSE        # License file
 
 See [server/README.md](server/README.md) for how the scripts work, the cron schedule, and the log location.
 
-## Note:
-
-- Problem using `wget`:
-    - _error getting response: Connection reset by peer_ - add the following option `--no-check-certificate`
-    - Or download the file from the web-site and copy to the folder
-
 ## Build Instructions:
 
-- Install node: see [https://nodejs.org](https://nodejs.org)
 - Clone the project: `git clone https://github.com/VREMSoftwareDevelopment/bwmon.git`
-- See detailed build and installation instructions in the `react` subfolder's [README.md](react/README.md) file.
+- See [react/README.md](react/README.md) for prerequisites and build instructions.
 
 ## Reports
 

@@ -12,19 +12,12 @@ Shell scripts for bandwidth monitoring on AsusWRT-Merlin routers.
 | uninstall.sh | Clean removal of all installed files |
 | sample-lighttpd-index.html | Sample landing page for lighttpd |
 
-## Requirements
-
-- [AsusWRT-Merlin](https://www.asuswrt-merlin.net/) router
-- [Entware](https://github.com/Entware/Entware) package manager
-- lighttpd web server (installed automatically)
-- bc calculator (installed automatically)
-
 ## How It Works
 
 ### Data Collection
 
 1. **iptables chain** (`RRDIPT`) counts bytes per IP address
-2. **Cron job** runs every 30 minutes to collect data
+2. **Cron job** runs `bwmon.sh update` to collect data (see [Cron Schedule](#cron-schedule))
 3. **ARP table** (`/proc/net/arp`) identifies connected devices
 4. **User resolution** maps MAC/IP to usernames via:
    - `/etc/hosts.dnsmasq`
@@ -112,4 +105,4 @@ Log file: `/opt/var/log/bwmon.log`
 
 ---
 
-For installation instructions, see the main [README.md](../README.md).
+For requirements and installation instructions, see the main [README.md](../README.md).
