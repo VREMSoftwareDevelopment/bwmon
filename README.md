@@ -13,7 +13,7 @@ A simple shell script designed to run on [AsusWRT-Merlin](https://www.asuswrt-me
 
 ![Sample Usage by User Screenshot](https://github.com/VREMSoftwareDevelopment/bwmon/raw/main/screenshots/UsageByUserData.jpg 'Sample Usage by User Screenshot')
 
-[Try the latest demo version](https://vremsoftwaredevelopment.github.io/bwmon)
+[Try the latest demo version](https://vremsoftwaredevelopment.github.io/bwmon/index.html)
 
 ---
 
