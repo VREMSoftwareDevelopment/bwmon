@@ -29,6 +29,7 @@
   --color-highlighted: light-dark(rgba(213, 57, 62, 0.6), rgba(241, 65, 88, 0.6));
   --color-branch-no: var(--color-text);
   --color-branch-no-bg: light-dark(rgba(234, 179, 8, 0.4), rgba(234, 179, 8, 0.4));
+  --color-mcdc-no: light-dark(#8e4ec6, #bf7af0);
   --color-missing-if: light-dark(#f9b44e, #16171d);
   --color-missing-if-bg: light-dark(#16171d, #f9b44e);
   --color-skip: var(--color-text);
@@ -83,6 +84,7 @@
   --color-highlighted: #c21f39;
   --color-branch-no: #111;
   --color-branch-no-bg: yellow;
+  --color-mcdc-no: #7a2fd0;
   --color-missing-if: yellow;
   --color-missing-if-bg: #333;
   --color-skip: #111;
@@ -350,6 +352,17 @@ table.coverage td span.cline-any {
   background: var(--color-branch-no-bg) !important;
   color: var(--color-branch-no);
 }
+/* condition without an MC/DC independence pair: underlined, as it often shares its range
+   with a branch */
+.cmcdc-no {
+  text-decoration: underline wavy var(--color-mcdc-no);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+}
+/* the swatch of an MC/DC condition in a tooltip, which has no underline to show */
+.coverage-tooltip-swatch.cmcdc-no {
+  background: var(--color-mcdc-no);
+}
 /* dark red */
 .red.solid,
 .status-line.low,
@@ -417,6 +430,11 @@ table.coverage td span.cline-any {
 }
 .cbranch-skip {
   background: var(--color-skip-bg) !important;
+  color: var(--color-skip);
+}
+/* condition ignored for MC/DC */
+.cmcdc-skip {
+  background: var(--color-skip-bg);
   color: var(--color-skip);
 }
 
@@ -608,4 +626,69 @@ pre.prettyprint {
   ::view-transition-new(root) {
     animation: none;
   }
+}
+
+/* coverage annotations made focusable by tooltip.js, which opens their popover on click */
+pre.prettyprint [data-tooltip] {
+  cursor: help;
+}
+pre.prettyprint [data-tooltip]:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+.coverage-tooltip {
+  /* placed next to its annotation by tooltip.js */
+  inset: auto;
+  margin: 0;
+  max-width: min(32rem, calc(100vw - 16px));
+  padding: 8px 34px 8px 10px;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px light-dark(rgba(22, 23, 29, 0.14), rgba(0, 0, 0, 0.5));
+  font-size: 13px;
+  line-height: 1.4;
+}
+:root[data-theme="legacy"] .coverage-tooltip {
+  border-radius: 3px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+.coverage-tooltip ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.coverage-tooltip li + li {
+  margin-top: 4px;
+}
+.coverage-tooltip-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+.coverage-tooltip-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--color-quiet);
+  background: transparent;
+  cursor: pointer;
+}
+.coverage-tooltip-close:hover,
+.coverage-tooltip-close:focus-visible {
+  color: var(--color-text);
+  background: var(--color-fraction-bg);
 }

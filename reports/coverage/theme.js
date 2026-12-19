@@ -27,14 +27,7 @@ let shownTheme = root.dataset.theme ?? null;
 const syncAnimated = () => sync(true);
 sync();
 
-document.addEventListener("DOMContentLoaded", () => {
-  sync();
-
-  document.getElementById("themeSelect")?.addEventListener("change", (event) => {
-    storeTheme(event.target.value);
-    showTheme(event.target.value, true);
-  });
-});
+document.addEventListener("DOMContentLoaded", initThemePicker);
 
 window.addEventListener("pageshow", () => sync());
 window.addEventListener("storage", syncAnimated);
@@ -43,6 +36,17 @@ media.addEventListener("change", syncAnimated);
 if (embedder) {
   // follows the embedding page's theme toggle, e.g. a class on its <html>
   new MutationObserver(syncAnimated).observe(embedder, { attributes: true });
+}
+
+// Safe to call twice, adding the same listener again is a no-op
+function initThemePicker() {
+  sync();
+  document.getElementById("themeSelect")?.addEventListener("change", onThemePicked);
+}
+
+function onThemePicked(event) {
+  storeTheme(event.target.value);
+  showTheme(event.target.value, true);
 }
 
 function findEmbedder() {
