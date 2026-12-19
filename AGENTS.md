@@ -27,7 +27,7 @@
     - `@ts-ignore`
     - non-null assertions (`!`) in production code
 - Use TypeScript interfaces for component props
-- Run `npm run pretty` and `npm run typecheck` before committing
+- Run `npm run pretty`, `npm run lint` and `npm run typecheck` before committing (lint uses `--max-warnings 0`, so warnings fail)
 - All source files include the Apache 2.0 license header except approved entry points and barrel files
 
 ### Import Aliases

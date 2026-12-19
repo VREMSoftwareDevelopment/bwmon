@@ -79,6 +79,7 @@ Served to the React frontend:
 YYYY-MM,IP,MAC,USER,USAGE_IN,USAGE_OUT,CREATE_TIME,UPDATE_TIME
 ```
 
+- The first line is a `/*Bandwidth Monitor Data*/` header; the UI skips it (it ignores lines with fewer than 8 fields)
 - Usage values are in kilobytes
 - Times are Unix timestamps
 

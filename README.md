@@ -32,7 +32,7 @@ A simple shell script designed to run on [AsusWRT-Merlin](https://www.asuswrt-me
 ## Project Structure
 
 ```
-.github/       # CI, release and CodeQL workflows
+.github/       # CI, mutation, release and CodeQL workflows
 react/         # Frontend React app (web GUI)
 server/        # Shell scripts and server-side install files
 screenshots/   # Example screenshots
