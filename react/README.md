@@ -5,7 +5,7 @@ React user interface for the **bwmon** project. For server-side setup, see the m
 ## Tech Stack
 
 - React, TypeScript
-- [Vite](https://vite.dev/) with [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) and [Emotion](https://emotion.sh/) (the Emotion Babel plugin is applied for production builds only)
+- [Vite](https://vite.dev/) with [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) and [Emotion](https://emotion.sh/)
 - [Material UI](https://mui.com/) and [ApexCharts](https://apexcharts.com/)
 - React Router, [Luxon](https://moment.github.io/luxon/) for dates
 - PWA via `vite-plugin-pwa` (auto-updating service worker)

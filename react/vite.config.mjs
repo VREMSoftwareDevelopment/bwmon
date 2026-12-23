@@ -44,9 +44,7 @@ export default defineConfig({
         ],
     },
     plugins: [
-        process.env.VITEST
-            ? react({ jsxImportSource: '@emotion/react', babel: false })
-            : react({ jsxImportSource: '@emotion/react', babel: { plugins: ['@emotion/babel-plugin'] } }),
+        react({ jsxImportSource: '@emotion/react' }),
         !process.env.VITEST && visualizer({ open: false, filename: 'reports/visualizer/stats.html' }),
         !process.env.VITEST &&
             VitePWA({
