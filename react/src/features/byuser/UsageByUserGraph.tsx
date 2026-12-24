@@ -17,9 +17,9 @@
  */
 
 import type { ChangeEvent } from 'react';
-import { Box, Paper } from '@mui/material';
+import { Paper } from '@mui/material';
 import type { SelectChangeEvent } from '@mui/material';
-import { DropDown, ErrorMessage, Graph, Loading, Pagination, Search, Toolbar } from '@components';
+import { DropDown, ErrorMessage, Graph, Loading, Search, Toolbar, ToolbarPagination } from '@components';
 import { useUsageByUserGraph } from '.';
 
 const UsageByUserGraph = () => {
@@ -52,14 +52,7 @@ const UsageByUserGraph = () => {
                     value={month}
                 />
                 <Search data-testid="user-filter-graph" id="user-filter-graph" value={filter} onChange={handleChangeFilter} />
-                <Box sx={{ marginLeft: 'auto' }}>
-                    <Pagination
-                        component="div"
-                        data-testid="user-graph-pagination-id"
-                        id="user-graph-pagination-id"
-                        {...pagination}
-                    />
-                </Box>
+                <ToolbarPagination data-testid="user-graph-pagination-id" id="user-graph-pagination-id" {...pagination} />
             </Toolbar>
             {!error && <Graph options={options} series={series} />}
         </Paper>

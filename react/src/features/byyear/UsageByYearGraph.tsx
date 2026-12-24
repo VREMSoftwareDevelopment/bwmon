@@ -16,8 +16,8 @@
  * Bandwidth Monitor
  */
 
-import { Box, Paper } from '@mui/material';
-import { ErrorMessage, Graph, Loading, Pagination, Toolbar } from '@components';
+import { Paper } from '@mui/material';
+import { ErrorMessage, Graph, Loading, Toolbar, ToolbarPagination } from '@components';
 import { useUsageByYearGraph } from '.';
 
 const UsageByYearGraph = () => {
@@ -28,14 +28,7 @@ const UsageByYearGraph = () => {
             <Loading isLoading={loading} />
             {error && <ErrorMessage message={error} />}
             <Toolbar data-testid="year-graph-toolbar">
-                <Box sx={{ marginLeft: 'auto' }}>
-                    <Pagination
-                        component="div"
-                        data-testid="year-graph-pagination-id"
-                        id="year-graph-pagination-id"
-                        {...pagination}
-                    />
-                </Box>
+                <ToolbarPagination data-testid="year-graph-pagination-id" id="year-graph-pagination-id" {...pagination} />
             </Toolbar>
             {!error && <Graph options={options} series={series} />}
         </Paper>

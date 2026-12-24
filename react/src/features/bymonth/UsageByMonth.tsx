@@ -16,8 +16,6 @@
  * Bandwidth Monitor
  */
 
-import { useMemo } from 'react';
-import type { MouseEvent } from 'react';
 import { Paper, Table, TableContainer } from '@mui/material';
 import type { SelectChangeEvent } from '@mui/material';
 import {
@@ -31,8 +29,8 @@ import {
     Toolbar,
 } from '@components';
 import type { UsageSummary, UsageWithPercent } from '@services';
-import { toMonth, toPercent, usageInGBytes, comparator, isAscending, sort } from '@utils';
-import { useSortDesc } from '@hooks';
+import { toMonth, toPercent, usageInGBytes } from '@utils';
+import { useSortDesc, useSortedRows } from '@hooks';
 import { useUsageByMonth } from '.';
 
 type MonthRow = UsageWithPercent<UsageSummary>;
@@ -51,30 +49,15 @@ const cellInfos: CellInfo<MonthRow>[] = [
 
 const UsageByMonth = () => {
     const { years, year, setYear, data, loading, error } = useUsageByMonth();
-    const { ascending, setAscending, orderBy, setOrderBy } = useSortDesc(monthCell.id);
+    const sortState = useSortDesc(monthCell.id);
+    const { sortedData, headerProps } = useSortedRows(data?.usage, sortState);
 
     const handleChangeYear = (event: SelectChangeEvent<number>) => setYear(event.target.value);
-
-    const handleRequestSort = (event: MouseEvent<unknown>, property: string) => {
-        setAscending(isAscending(orderBy, property, ascending));
-        setOrderBy(property);
-    };
-
-    const sortedData = useMemo(
-        () => (data?.usage ? sort(data.usage, comparator<MonthRow>(ascending, orderBy)) : []),
-        [data?.usage, ascending, orderBy]
-    );
 
     const displayData = () =>
         data ? (
             <Table stickyHeader size="small">
-                <Header
-                    prefix="month"
-                    cellInfos={cellInfos}
-                    onRequestSort={handleRequestSort}
-                    ascending={ascending}
-                    orderBy={orderBy}
-                />
+                <Header prefix="month" cellInfos={cellInfos} {...headerProps} />
                 <Body prefix="month" cellInfos={cellInfos} values={sortedData} />
                 <Footer prefix="month" cellInfos={cellInfos} values={data.total} />
             </Table>

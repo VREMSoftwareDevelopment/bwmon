@@ -40,4 +40,6 @@ const useSort = (orderByDefault: string, ascendingDefault: boolean): SortState =
     return { ascending, setAscending, orderBy, setOrderBy };
 };
 
+export type { SortState };
+
 export { useSortDesc, useSortAsc };

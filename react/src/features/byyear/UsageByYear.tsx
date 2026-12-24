@@ -16,13 +16,11 @@
  * Bandwidth Monitor
  */
 
-import { useMemo } from 'react';
-import type { MouseEvent } from 'react';
-import { Box, Paper, TableContainer } from '@mui/material';
-import { CellInfo, ErrorMessage, Loading, Pagination, Toolbar, UsageTable } from '@components';
+import { Paper, TableContainer } from '@mui/material';
+import { CellInfo, ErrorMessage, Loading, Toolbar, ToolbarPagination, UsageTable } from '@components';
 import type { UsageSummary } from '@services';
-import { usageInGBytes, comparator, isAscending, sort } from '@utils';
-import { useSortDesc, usePagination } from '@hooks';
+import { usageInGBytes } from '@utils';
+import { useSortDesc, usePagination, useSortedRows } from '@hooks';
 import { useUsageByYear } from '.';
 
 const yearCell = new CellInfo<UsageSummary>('id', true, 'left', 'Year', false);
@@ -39,28 +37,8 @@ const cellInfos: CellInfo<UsageSummary>[] = [
 const UsageByYear = () => {
     const { data, loading, error } = useUsageByYear();
     const { page, rowsPerPage, pagination } = usePagination(data ? data.length : 0, 'year');
-    const { ascending, setAscending, orderBy, setOrderBy } = useSortDesc(yearCell.id);
-
-    const handleRequestSort = (event: MouseEvent<unknown>, property: string) => {
-        setAscending(isAscending(orderBy, property, ascending));
-        setOrderBy(property);
-    };
-
-    const sortedData = useMemo(
-        () => (data ? sort(data, comparator<UsageSummary>(ascending, orderBy)) : []),
-        [data, ascending, orderBy]
-    );
-
-    const paginatedData = useMemo(
-        () => sortedData.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
-        [sortedData, page, rowsPerPage]
-    );
-
-    const headerProps = {
-        onRequestSort: handleRequestSort,
-        ascending,
-        orderBy,
-    };
+    const sortState = useSortDesc(yearCell.id);
+    const { paginatedData, headerProps } = useSortedRows(data, sortState, { page, rowsPerPage });
 
     const bodyProps = { values: paginatedData };
 
@@ -75,9 +53,7 @@ const UsageByYear = () => {
             {error && <ErrorMessage message={error} />}
             <TableContainer>
                 <Toolbar data-testid="year-toolbar">
-                    <Box sx={{ marginLeft: 'auto' }}>
-                        <Pagination component="div" data-testid="year-pagination-id" id="year-pagination-id" {...pagination} />
-                    </Box>
+                    <ToolbarPagination data-testid="year-pagination-id" id="year-pagination-id" {...pagination} />
                 </Toolbar>
                 {displayData()}
             </TableContainer>

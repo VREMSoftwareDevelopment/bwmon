@@ -11,3 +11,4 @@ export type { PaginationProps } from './Pagination';
 export { default as UsageTable } from './UsageTable';
 export type { UsageTableProps } from './UsageTable';
 export { default as Toolbar } from './Toolbar';
+export { default as ToolbarPagination } from './ToolbarPagination';
