@@ -59,7 +59,7 @@ LICENSE        # License file
     - `cd /mnt/<mounted_name>/`
     - `mkdir bwmon`
     - `cd bwmon`
-    - `wget https://github.com/VREMSoftwareDevelopment/bwmon/releases/download/v3.2.1/bwmon.tar.gz`
+    - `wget https://github.com/VREMSoftwareDevelopment/bwmon/releases/download/v3.2.2/bwmon.tar.gz`
     - `tar -xzvf bwmon.tar.gz`
     - `chmod +x server/install.sh`
     - `./server/install.sh`
