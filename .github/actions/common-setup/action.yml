@@ -10,7 +10,7 @@ runs:
               cache: 'npm'
               cache-dependency-path: react/package-lock.json
         - name: Install dependencies
-          run: npm install
+          run: npm ci
           shell: bash
           working-directory: react
 inputs:

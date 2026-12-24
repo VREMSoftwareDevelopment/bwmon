@@ -27,11 +27,12 @@ interface UsageByYearGraphState {
     options: ApexOptions;
     series: ApexAxisChartSeries;
     loading: boolean;
+    error: string | null;
     pagination: PaginationControls;
 }
 
 const useUsageByYearGraph = (): UsageByYearGraphState => {
-    const { data, loading } = useUsageByYear();
+    const { data, loading, error } = useUsageByYear();
     const { page, rowsPerPage, pagination } = usePagination(data ? data.length : 0, 'year');
     const [options, setOptions] = useState<ApexOptions>({});
     const [series, setSeries] = useState<ApexAxisChartSeries>([]);
@@ -60,7 +61,7 @@ const useUsageByYearGraph = (): UsageByYearGraphState => {
         }
     }, [data, page, rowsPerPage]);
 
-    return { options, series, loading, pagination };
+    return { options, series, loading, error, pagination };
 };
 
 export default useUsageByYearGraph;

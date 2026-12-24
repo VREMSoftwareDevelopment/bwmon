@@ -63,4 +63,6 @@ echo " https://www.lighttpd.net"
 echo " /opt/etc/lighttpd/lighttpd.conf"
 echo " /opt/etc/init.d/./S80lighttpd restart"
 echo "Visit 'http://<your_router_ip>:<lighttpd_port>/bwmon' to view bandwidth usage statistics"
+touch /opt/share/bwmon/bwmonUsage.db
+/opt/share/bwmon/bwmon.sh publish /opt/share/bwmon
 exit 0 

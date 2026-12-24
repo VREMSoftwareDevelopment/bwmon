@@ -4,6 +4,7 @@ name: 'Mutation Tests'
 on:
     schedule:
         - cron: '0 0 * * 0'
+    workflow_dispatch:
 
 # Avoid overlapping runs and cancel in-progress runs on newer commits
 concurrency:
@@ -12,30 +13,48 @@ concurrency:
 
 # Reduce default permissions for security
 permissions:
-    contents: write
+    contents: read
 
 jobs:
     # Check for code changes since last successful run
     check_changes:
         runs-on: ubuntu-26.04
+        permissions:
+            contents: read
+            actions: read
         outputs:
             code_changed: ${{ steps.set_changed.outputs.code_changed }}
         steps:
             - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
             - name: Get last successful workflow run commit SHA
               id: last_success
               run: |
-                  echo "sha=$(gh run list --workflow mutation.yml --branch main --status success --limit 1 --json headSha -q '.[0].headSha')" >> $GITHUB_OUTPUT
+                  SHA=$(gh run list --workflow mutation.yml --branch main --status success --limit 1 --json headSha -q '.[0].headSha // empty') || SHA=''
+                  echo "sha=$SHA" >> $GITHUB_OUTPUT
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
             - name: Check for code changes
               id: set_changed
               run: |
+                  if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+                      echo "Manual run. Assuming code changed."
+                      echo "code_changed=true" >> $GITHUB_OUTPUT
+                      exit 0
+                  fi
                   if [ -z "${{ steps.last_success.outputs.sha }}" ]; then
                       echo "No previous successful run found. Assuming code changed."
                       echo "code_changed=true" >> $GITHUB_OUTPUT
                       exit 0
                   fi
                   git fetch origin main
-                  CHANGED_FILES=$(git diff --name-only ${{ steps.last_success.outputs.sha }} HEAD -- react/src)
+                  if ! git cat-file -e "${{ steps.last_success.outputs.sha }}^{commit}" 2>/dev/null; then
+                      echo "Last successful commit is not in the clone. Assuming code changed."
+                      echo "code_changed=true" >> $GITHUB_OUTPUT
+                      exit 0
+                  fi
+                  CHANGED_FILES=$(git diff --name-only ${{ steps.last_success.outputs.sha }} HEAD -- react/src react/stryker.config.mjs react/vite.config.mjs react/vitest.setup.ts react/tsconfig.json react/package.json react/package-lock.json)
                   if [ -z "$CHANGED_FILES" ]; then
                       echo "No code changes since last successful run."
                       echo "code_changed=false" >> $GITHUB_OUTPUT
@@ -63,6 +82,7 @@ jobs:
             - name: Run Stryker tests
               run: npx stryker run
             - name: Upload mutation reports
+              if: ${{ !cancelled() }}
               uses: actions/upload-artifact@v7
               with:
                   name: reports-mutation
@@ -72,6 +92,8 @@ jobs:
     deploy_reports:
         if: github.ref == 'refs/heads/main'
         runs-on: ubuntu-26.04
+        permissions:
+            contents: write
         needs: [stryker]
         steps:
             - name: Checkout repository

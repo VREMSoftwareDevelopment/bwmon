@@ -125,6 +125,58 @@ describe('SortUtils', () => {
             expect(fn(a, b)).toBe(0);
         });
 
+        it('should return 0 ascending when an existing key contains a disallowed character', () => {
+            // Arrange
+            const lower = { 'first-name': 'Alice' };
+            const higher = { 'first-name': 'Bob' };
+            const fn = comparator<UnknownRecord>(true, 'first-name');
+
+            // Act
+            const results = [fn(lower, higher), fn(higher, lower)];
+
+            // Assert
+            expect(results).toEqual([0, 0]);
+        });
+
+        it('should return 0 descending when an existing key contains a disallowed character', () => {
+            // Arrange
+            const lower = { 'first-name': 'Alice' };
+            const higher = { 'first-name': 'Bob' };
+            const fn = comparator<UnknownRecord>(false, 'first-name');
+
+            // Act
+            const results = [fn(lower, higher), fn(higher, lower)];
+
+            // Assert
+            expect(results).toEqual([0, 0]);
+        });
+
+        it('should return 0 ascending when one object only inherits the key', () => {
+            // Arrange
+            const inherited = Object.create({ value: 1 }) as Value;
+            const own: Value = { value: 2 };
+            const fn = comparator<Value>(true, 'value');
+
+            // Act
+            const results = [fn(inherited, own), fn(own, inherited)];
+
+            // Assert
+            expect(results).toEqual([0, 0]);
+        });
+
+        it('should return 0 descending when one object only inherits the key', () => {
+            // Arrange
+            const inherited = Object.create({ value: 1 }) as Value;
+            const own: Value = { value: 2 };
+            const fn = comparator<Value>(false, 'value');
+
+            // Act
+            const results = [fn(inherited, own), fn(own, inherited)];
+
+            // Assert
+            expect(results).toEqual([0, 0]);
+        });
+
         it('should return 0 for symbol key', () => {
             const a = { value: 1 };
             const b = { value: 2 };

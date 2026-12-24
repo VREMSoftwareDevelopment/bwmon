@@ -377,4 +377,112 @@ describe('API', () => {
         expect(secondCall.usage[0]?.percent).toEqual(firstResultPercent);
         expect(firstCall.usage).not.toBe(secondCall.usage);
     });
+
+    describe('with loaded data', () => {
+        const reloadTime = 10 * 60 * 1000;
+        let currentTime = new Date(2100, 0, 15, 12, 0, 0).getTime();
+
+        const createData = (id: number, date: string, ip: string, user = 'COMPUTER-1'): Data =>
+            new Data(id, date, ip, '00:1C:25:27:9B:AE', user, 100, 50, 1577836800, 1577836800);
+
+        const advanceTime = (milliseconds: number) => {
+            currentTime += milliseconds;
+            vi.setSystemTime(currentTime);
+        };
+
+        const loadData = (records: Data[]) => {
+            const request = vi.spyOn(usage, 'request').mockResolvedValue(records);
+            advanceTime(reloadTime);
+            return request;
+        };
+
+        beforeEach(() => {
+            vi.useFakeTimers({ toFake: ['Date'] });
+            vi.setSystemTime(currentTime);
+        });
+
+        afterEach(async () => {
+            vi.restoreAllMocks();
+            advanceTime(reloadTime);
+            await API.getYears();
+            vi.useRealTimers();
+        });
+
+        it('should order months descending regardless of IP order', async () => {
+            // Arrange
+            loadData([
+                createData(0, '2020-03', '192.168.1.10'),
+                createData(1, '2020-05', '192.168.1.12'),
+                createData(2, '2020-04', '192.168.1.11'),
+            ]);
+            // Act
+            const actual = await API.getMonths(2020);
+            // Assert
+            expect(actual).toEqual(['May', 'April', 'March']);
+        });
+
+        it('should order usage by user by IP ascending regardless of id order', async () => {
+            // Arrange
+            loadData([
+                createData(0, '2020-01', '192.168.1.12'),
+                createData(1, '2020-01', '192.168.1.10'),
+                createData(2, '2020-01', '192.168.1.11'),
+            ]);
+            // Act
+            const actual = await API.getUsageByUser(2020, 'January');
+            // Assert
+            expect(actual.usage.map((entry) => entry.id)).toEqual([1, 2, 0]);
+        });
+
+        it('should order usage by user by id descending when the IP is the same', async () => {
+            // Arrange
+            loadData([
+                createData(1, '2020-01', '192.168.1.10'),
+                createData(3, '2020-01', '192.168.1.10'),
+                createData(2, '2020-01', '192.168.1.10'),
+            ]);
+            // Act
+            const actual = await API.getUsageByUser(2020, 'January');
+            // Assert
+            expect(actual.usage.map((entry) => entry.id)).toEqual([3, 2, 1]);
+        });
+
+        it('should reuse cached data before the reload time', async () => {
+            // Arrange
+            const request = loadData([createData(0, '2020-01', '192.168.1.10')]);
+            await API.getYears();
+            request.mockResolvedValue([createData(0, '2021-01', '192.168.1.10')]);
+            advanceTime(reloadTime - 1);
+            // Act
+            const actual = await API.getYears();
+            // Assert
+            expect(actual).toEqual([2020]);
+            expect(request).toHaveBeenCalledTimes(1);
+        });
+
+        it('should reload data when the reload time is reached', async () => {
+            // Arrange
+            const request = loadData([createData(0, '2020-01', '192.168.1.10')]);
+            await API.getYears();
+            request.mockResolvedValue([createData(0, '2021-01', '192.168.1.10')]);
+            advanceTime(reloadTime);
+            // Act
+            const actual = await API.getYears();
+            // Assert
+            expect(actual).toEqual([2021]);
+            expect(request).toHaveBeenCalledTimes(2);
+        });
+
+        it('should ignore case when filtering by user', async () => {
+            // Arrange
+            loadData([
+                createData(0, '2020-01', '192.168.1.10', 'Living-Room'),
+                createData(1, '2020-01', '192.168.1.11', 'Kitchen'),
+            ]);
+            // Act
+            const actual = await API.getUsageByUser(2020, 'January', 'LIVING-room');
+            // Assert
+            expect(actual.usage.map((entry) => entry.user)).toEqual(['Living-Room']);
+        });
+    });
 });

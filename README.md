@@ -26,6 +26,7 @@ A simple shell script designed to run on [AsusWRT-Merlin](https://www.asuswrt-me
 ## Technical Features
 
 - POSIX shell script for data collection (iptables based)
+- IPv6 traffic is not counted (only `iptables` is used, not `ip6tables`)
 - Web-based GUI in React (see [react/README.md](react/README.md))
 - Installable, offline-capable Progressive Web App (PWA)
 
@@ -64,9 +65,19 @@ LICENSE        # License file
     - `./server/install.sh`
 - If `wget` reports _error getting response: Connection reset by peer_, add the option `--no-check-certificate`, or download the file from the web-site and copy it to the folder
 - Visit `http://<your_router_ip>:<lighttpd_port>/bwmon/index.html` to view bandwidth usage statistics
+- `usage.db` is served without authentication and contains device names, IP addresses and MAC addresses, so do not expose the page to the WAN
+
+### Upgrade
+
+- Remove the old archive from the folder where the package was extracted:
+    - `cd /mnt/<mounted_name>/bwmon`
+    - `rm -f bwmon.tar.gz`
+- Repeat the [installation](#installation-instructions) commands, starting from `wget`
+- `install.sh` updates the scripts and the web GUI, restarts the service, and keeps the usage history (`/opt/share/bwmon/bwmonUsage.db`)
 
 ### Uninstall
 
+- Uninstalling deletes the usage history. To keep it, back it up first: `cp /opt/share/bwmon/bwmonUsage.db /mnt/<mounted_name>/`
 - Run `./server/uninstall.sh` from the folder where the package was extracted (stops the service and removes the installed files)
 
 See [server/README.md](server/README.md) for how the scripts work, the cron schedule, and the log location.
@@ -80,10 +91,10 @@ See [server/README.md](server/README.md) for how the scripts work, the cron sche
 
 View the latest test and analysis reports:
 
-- [Coverage Report](https://vremsoftwaredevelopment.github.io/bwmon/reports/coverage/lcov-report/index.html)
+- [Coverage Report](https://vremsoftwaredevelopment.github.io/bwmon/reports/coverage/index.html)
 - [Mutation Report](https://vremsoftwaredevelopment.github.io/bwmon/reports/mutation/mutation.html)
 - [Playwright Report](https://vremsoftwaredevelopment.github.io/bwmon/reports/playwright/html/index.html)
-- [Duplication Report](https://vremsoftwaredevelopment.github.io/bwmon/reports/duplication/index.html)
+- [Duplication Report](https://vremsoftwaredevelopment.github.io/bwmon/reports/duplication/jscpd-report.html)
 - [Bundle Analysis (Visualizer)](https://vremsoftwaredevelopment.github.io/bwmon/reports/visualizer/stats.html)
 
 ## Contributing

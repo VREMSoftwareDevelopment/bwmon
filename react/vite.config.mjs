@@ -86,6 +86,7 @@ export default defineConfig({
                 workbox: {
                     globPatterns: ['**/*.{js,css,html,ico,svg,png,woff2}'],
                     globIgnores: ['**/usage.db'],
+                    navigateFallbackDenylist: [/\/reports\//],
                     cleanupOutdatedCaches: true,
                     maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
                     runtimeCaching: [

@@ -19,6 +19,8 @@ const suspiciousPatterns = [
 
 const ignoreFiles = ['vite-env.d.ts'];
 
+let matchCount = 0;
+
 const scanFile = (filePath) => {
     const content = readFileSync(filePath, 'utf8');
     const lines = content.split('\n');
@@ -28,7 +30,8 @@ const scanFile = (filePath) => {
         }
         suspiciousPatterns.forEach((pattern) => {
             if (pattern.test(line)) {
-                console.log(`Suspicious pattern "${pattern}" found in: ${filePath} at line ${idx + 1}`);
+                matchCount += 1;
+                console.error(`Suspicious pattern "${pattern}" found in: ${filePath} at line ${idx + 1}`);
             }
         });
     });
@@ -58,6 +61,13 @@ scanDir(join(__dirname, 'e2e'));
 
 if (disallowedFiles.length > 0) {
     console.error(`JavaScript files are not allowed (use .ts/.tsx): ${disallowedFiles.join(', ')}`);
+}
+
+if (matchCount > 0) {
+    console.error(`Suspicious patterns found: ${matchCount}`);
+}
+
+if (disallowedFiles.length > 0 || matchCount > 0) {
     process.exit(1);
 }
 

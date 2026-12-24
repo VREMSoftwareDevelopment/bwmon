@@ -20,6 +20,7 @@ import { render, screen, within, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { useSortAsc } from '@hooks';
+import type * as UseSort from '@hooks/UseSort';
 import { clearMemories } from '@hooks/Memory';
 import { Search } from '@components';
 import { fromIPv4 } from '@utils';
@@ -45,12 +46,13 @@ describe('UsageByUser', () => {
 
     const theme = createTheme();
 
-    const renderComponent = () =>
-        render(
-            <ThemeProvider theme={theme}>
-                <UsageByUser />
-            </ThemeProvider>
-        );
+    const themedComponent = () => (
+        <ThemeProvider theme={theme}>
+            <UsageByUser />
+        </ThemeProvider>
+    );
+
+    const renderComponent = () => render(themedComponent());
 
     it('renders loading state', () => {
         vi.mocked(useUsageByUser).mockReturnValue({ ...hookState, data: undefined, loading: true });
@@ -256,6 +258,79 @@ describe('UsageByUser', () => {
         vi.mocked(useUsageByUser).mockReturnValue({ ...hookState, data: { ...data, usage: [] } });
         renderComponent();
         expect(screen.queryByTestId('user-data-0')).not.toBeInTheDocument();
+    });
+
+    it('renders the error in an alert', () => {
+        // Arrange
+        vi.mocked(useUsageByUser).mockReturnValue({ ...hookState, data: undefined, error: 'Failed to load data' });
+
+        // Act
+        renderComponent();
+
+        // Assert
+        expect(screen.getByRole('alert')).toHaveTextContent('Failed to load data');
+    });
+
+    it('remembers rows per page after the component is remounted', () => {
+        // Arrange
+        const { unmount } = renderComponent();
+        fireEvent.change(screen.getByLabelText('rows per page'), { target: { value: '24' } });
+        unmount();
+
+        // Act
+        renderComponent();
+
+        // Assert
+        expect(screen.getByText('1–24 of 27')).toBeInTheDocument();
+    });
+
+    it.each([
+        ['year', { year: 2020 }],
+        ['month', { month: 'January' }],
+        ['filter', { filter: 'User' }],
+    ])('returns to the first page when the %s changes', (_selection, changedSelection) => {
+        // Arrange
+        const { rerender } = renderComponent();
+        fireEvent.click(screen.getByLabelText('next page'));
+        expect(screen.getByText('13–24 of 27')).toBeInTheDocument();
+        vi.mocked(useUsageByUser).mockReturnValue({ ...hookState, ...changedSelection });
+
+        // Act
+        rerender(themedComponent());
+
+        // Assert
+        expect(screen.getByText('1–12 of 27')).toBeInTheDocument();
+        expect(screen.getByTestId('user-data-0')).toHaveTextContent('User11');
+    });
+
+    it('reorders the rows when the sort column changes', async () => {
+        // Arrange
+        const { useSortAsc: actualUseSortAsc } = await vi.importActual<typeof UseSort>('@hooks/UseSort');
+        vi.mocked(useSortAsc).mockImplementation(actualUseSortAsc);
+        renderComponent();
+        expect(screen.getByTestId('user-data-0')).toHaveTextContent('User11');
+
+        // Act
+        fireEvent.click(screen.getByText('Total'));
+
+        // Assert
+        expect(screen.getByTestId('user-data-0')).toHaveTextContent('User39');
+        expect(screen.getByTestId('user-data-11')).toHaveTextContent('User27');
+    });
+
+    it('replaces the rows when new data arrives', () => {
+        // Arrange
+        const { rerender } = renderComponent();
+        expect(screen.getByTestId('user-data-0')).toHaveTextContent('User11');
+        vi.mocked(useUsageByUser).mockReturnValue({ ...hookState, data: { ...data, usage: data.usage.slice(25) } });
+
+        // Act
+        rerender(themedComponent());
+
+        // Assert
+        expect(screen.getByTestId('user-data-0')).toHaveTextContent('User38');
+        expect(screen.getByTestId('user-data-1')).toHaveTextContent('User39');
+        expect(screen.queryByTestId('user-data-2')).not.toBeInTheDocument();
     });
 
     const data = {

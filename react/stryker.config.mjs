@@ -21,7 +21,6 @@ const config = {
         '!src/test-utils.ts',
         '!src/**/index.{ts,tsx}',
         '!src/**/theme.{ts,tsx}',
-        '!src/**/API*.{ts,tsx}',
         '!src/**/CellInfo*.{ts,tsx}',
         '!src/**/Menu*.{ts,tsx}',
     ],
@@ -40,7 +39,7 @@ const config = {
     vitest: {
         configFile: 'vite.config.mjs',
     },
-    thresholds: { high: 80, low: 60, break: 80 },
+    thresholds: { high: 90, low: 80, break: 80 },
 };
 
 export default config;

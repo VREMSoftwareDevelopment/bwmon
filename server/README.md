@@ -88,8 +88,8 @@ YYYY-MM,IP,MAC,USER,USAGE_IN,USAGE_OUT,CREATE_TIME,UPDATE_TIME
 - **POSIX shell only** - No bash-isms (runs on router's busybox shell)
 - **Use `bc` for math** - Shell has no built-in arithmetic for large numbers
 - **File locking** - Uses `/tmp/bwmon.lock` to prevent concurrent updates
-- **Flow Cache** - Disabled automatically for accurate packet counting
-- **ShellCheck** - CI runs `shellcheck -s sh server/*.sh`; scripts must pass
+- **Flow Cache** - Disabled automatically for accurate packet counting (`install.sh` and every `bwmon.sh update` run `fc disable`); this can reduce router throughput
+- **ShellCheck** - CI runs `shellcheck -s sh server/*.sh server/S80bwmon scripts/release.sh`; scripts must pass
 
 ## Installation Paths
 

@@ -107,11 +107,6 @@ describe('Usage', () => {
 
     it('should throw error when status is not OK', async () => {
         vi.mocked(fetch).mockResolvedValueOnce(mockFetchResponse('', { status: 400, statusText: 'Bad request' }));
-        try {
-            await usage.request('xyz');
-            expect(true).toBeFalsy();
-        } catch (e) {
-            expect((e as Error).message).toEqual('400 Bad request');
-        }
+        await expect(usage.request('xyz')).rejects.toThrow(new Error('400 Bad request'));
     });
 });

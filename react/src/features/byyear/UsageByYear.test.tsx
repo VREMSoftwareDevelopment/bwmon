@@ -20,6 +20,7 @@ import { render, screen, within, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { useSortDesc } from '@hooks';
+import type * as UseSort from '@hooks/UseSort';
 import { clearMemories } from '@hooks/Memory';
 import UsageByYear from './UsageByYear';
 import useUsageByYear from './UseUsageByYear';
@@ -73,12 +74,13 @@ describe('UsageByYear', () => {
 
     const theme = createTheme();
 
-    const renderComponent = () =>
-        render(
-            <ThemeProvider theme={theme}>
-                <UsageByYear />
-            </ThemeProvider>
-        );
+    const themedComponent = () => (
+        <ThemeProvider theme={theme}>
+            <UsageByYear />
+        </ThemeProvider>
+    );
+
+    const renderComponent = () => render(themedComponent());
 
     it('renders loading state', () => {
         vi.mocked(useUsageByYear).mockReturnValue({ data: undefined, loading: true, error: null });
@@ -231,5 +233,45 @@ describe('UsageByYear', () => {
         expect(screen.getByTestId('year-data-0')).toHaveTextContent('2013');
         expect(screen.getByTestId('year-data-11')).toHaveTextContent('2024');
         expect(screen.queryByTestId('year-data-12')).not.toBeInTheDocument();
+    });
+
+    it('renders the error in an alert', () => {
+        // Arrange
+        vi.mocked(useUsageByYear).mockReturnValue({ data: undefined, loading: false, error: 'Failed to load data' });
+
+        // Act
+        renderComponent();
+
+        // Assert
+        expect(screen.getByRole('alert')).toHaveTextContent('Failed to load data');
+    });
+
+    it('reverses the rows when the sort direction changes', async () => {
+        // Arrange
+        const { useSortDesc: actualUseSortDesc } = await vi.importActual<typeof UseSort>('@hooks/UseSort');
+        vi.mocked(useSortDesc).mockImplementation(actualUseSortDesc);
+        renderComponent();
+        expect(screen.getByTestId('year-data-0')).toHaveTextContent('2029');
+
+        // Act
+        fireEvent.click(screen.getByText('Year'));
+
+        // Assert
+        expect(screen.getByTestId('year-data-0')).toHaveTextContent('2001');
+    });
+
+    it('replaces the rows when new data arrives', () => {
+        // Arrange
+        const { rerender } = renderComponent();
+        expect(screen.getByTestId('year-data-0')).toHaveTextContent('2001');
+        vi.mocked(useUsageByYear).mockReturnValue({ data: data.slice(27), loading: false, error: null });
+
+        // Act
+        rerender(themedComponent());
+
+        // Assert
+        expect(screen.getByTestId('year-data-0')).toHaveTextContent('2028');
+        expect(screen.getByTestId('year-data-1')).toHaveTextContent('2029');
+        expect(screen.queryByTestId('year-data-2')).not.toBeInTheDocument();
     });
 });

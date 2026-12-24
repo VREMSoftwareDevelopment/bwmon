@@ -30,6 +30,7 @@ describe('UsageByYearGraph', () => {
         options: {},
         series: [],
         loading: false,
+        error: null,
         pagination: {
             count: 3,
             minimum: 12,
@@ -62,6 +63,20 @@ describe('UsageByYearGraph', () => {
     it('renders graph when data is loaded', () => {
         renderComponent();
         expect(screen.getByTestId('test-graph-id')).toBeInTheDocument();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('renders error and toolbar without graph when loading fails', () => {
+        // Arrange
+        vi.mocked(useUsageByYearGraph).mockReturnValue({ ...data, error: 'Failed to load data' });
+
+        // Act
+        renderComponent();
+
+        // Assert
+        expect(screen.getByRole('alert')).toHaveTextContent('Failed to load data');
+        expect(screen.getByTestId('year-graph-toolbar')).toBeInTheDocument();
+        expect(screen.queryByTestId('test-graph-id')).not.toBeInTheDocument();
     });
 
     it('renders pagination and passes page changes to the hook', () => {

@@ -29,10 +29,11 @@ interface UsageByMonthGraphState {
     year: number | undefined;
     setYear: Dispatch<SetStateAction<number | undefined>>;
     loading: boolean;
+    error: string | null;
 }
 
 const useUsageByMonthGraph = (): UsageByMonthGraphState => {
-    const { years, year, setYear, data, loading } = useUsageByMonth();
+    const { years, year, setYear, data, loading, error } = useUsageByMonth();
     const [options, setOptions] = useState<ApexOptions>({});
     const [series, setSeries] = useState<ApexAxisChartSeries>([]);
 
@@ -59,7 +60,7 @@ const useUsageByMonthGraph = (): UsageByMonthGraphState => {
         }
     }, [data]);
 
-    return { options, series, years, year, setYear, loading };
+    return { options, series, years, year, setYear, loading, error };
 };
 
 export default useUsageByMonthGraph;

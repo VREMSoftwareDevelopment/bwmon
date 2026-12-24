@@ -1,6 +1,7 @@
 // eslint.config.mjs
 import { fixupConfigRules, fixupPluginRules } from '@eslint/compat';
 import react from 'eslint-plugin-react';
+import reactHooks from 'eslint-plugin-react-hooks';
 import _import from 'eslint-plugin-import';
 import jsxA11Y from 'eslint-plugin-jsx-a11y';
 import vitest from '@vitest/eslint-plugin';
@@ -36,6 +37,7 @@ export default [
         files: ['**/*.{ts,tsx,js,mjs}'],
         plugins: {
             react: fixupPluginRules(react),
+            'react-hooks': reactHooks,
             import: fixupPluginRules(_import),
             'jsx-a11y': fixupPluginRules(jsxA11Y),
             vitest,
@@ -81,6 +83,8 @@ export default [
             'react/prop-types': 'off',
             'react/react-in-jsx-scope': 'off',
             'react/jsx-uses-react': 'off',
+            'react-hooks/rules-of-hooks': 'error',
+            'react-hooks/exhaustive-deps': 'warn',
             'no-unused-vars': 'off',
             '@typescript-eslint/no-unused-vars': [
                 'error',
@@ -100,6 +104,10 @@ export default [
             'security/detect-non-literal-require': 'warn',
             complexity: ['warn', { max: 5 }],
         },
+    },
+    {
+        files: ['src/**/*.test.{ts,tsx}'],
+        rules: vitest.configs.recommended.rules,
     },
     {
         files: ['src/services/Usage.test.ts', 'src/utils/SortUtils.ts'],

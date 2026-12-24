@@ -34,6 +34,7 @@ describe('UsageByMonthGraph', () => {
         year: 2021,
         setYear: vi.fn(),
         loading: false,
+        error: null,
     };
 
     beforeEach(() => {
@@ -58,6 +59,20 @@ describe('UsageByMonthGraph', () => {
     it('renders graph when data is loaded', () => {
         renderComponent();
         expect(screen.getByTestId('test-graph-id')).toBeInTheDocument();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('renders error and toolbar without graph when loading fails', () => {
+        // Arrange
+        vi.mocked(useUsageByMonthGraph).mockReturnValue({ ...data, error: 'Failed to load data' });
+
+        // Act
+        renderComponent();
+
+        // Assert
+        expect(screen.getByRole('alert')).toHaveTextContent('Failed to load data');
+        expect(screen.getByTestId('month-year-graph')).toBeInTheDocument();
+        expect(screen.queryByTestId('test-graph-id')).not.toBeInTheDocument();
     });
 
     it('renders year selector', () => {

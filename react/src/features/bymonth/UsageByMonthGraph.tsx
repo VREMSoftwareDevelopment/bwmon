@@ -18,17 +18,18 @@
 
 import { Paper } from '@mui/material';
 import type { SelectChangeEvent } from '@mui/material';
-import { DropDown, Graph, Loading, Toolbar } from '@components';
+import { DropDown, ErrorMessage, Graph, Loading, Toolbar } from '@components';
 import { useUsageByMonthGraph } from '.';
 
 const UsageByMonthGraph = () => {
-    const { options, series, years, year, setYear, loading } = useUsageByMonthGraph();
+    const { options, series, years, year, setYear, loading, error } = useUsageByMonthGraph();
 
     const handleChangeYear = (event: SelectChangeEvent<number>) => setYear(event.target.value);
 
     return (
         <Paper>
             <Loading isLoading={loading} />
+            {error && <ErrorMessage message={error} />}
             <Toolbar>
                 <DropDown
                     data-testid="month-year-graph"
@@ -38,7 +39,7 @@ const UsageByMonthGraph = () => {
                     value={year}
                 />
             </Toolbar>
-            <Graph options={options} series={series} />
+            {!error && <Graph options={options} series={series} />}
         </Paper>
     );
 };

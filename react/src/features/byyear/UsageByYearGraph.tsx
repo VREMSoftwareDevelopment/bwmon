@@ -17,15 +17,16 @@
  */
 
 import { Box, Paper } from '@mui/material';
-import { Graph, Loading, Pagination, Toolbar } from '@components';
+import { ErrorMessage, Graph, Loading, Pagination, Toolbar } from '@components';
 import { useUsageByYearGraph } from '.';
 
 const UsageByYearGraph = () => {
-    const { options, series, loading, pagination } = useUsageByYearGraph();
+    const { options, series, loading, error, pagination } = useUsageByYearGraph();
 
     return (
         <Paper>
             <Loading isLoading={loading} />
+            {error && <ErrorMessage message={error} />}
             <Toolbar data-testid="year-graph-toolbar">
                 <Box sx={{ marginLeft: 'auto' }}>
                     <Pagination
@@ -36,7 +37,7 @@ const UsageByYearGraph = () => {
                     />
                 </Box>
             </Toolbar>
-            <Graph options={options} series={series} />
+            {!error && <Graph options={options} series={series} />}
         </Paper>
     );
 };

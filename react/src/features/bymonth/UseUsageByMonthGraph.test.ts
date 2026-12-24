@@ -17,6 +17,7 @@
  */
 
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { API } from '@services';
 import useUsageByMonthGraph from './UseUsageByMonthGraph';
 
 vi.mock('@services/Usage');
@@ -68,6 +69,22 @@ describe('UseUsageByMonthGraph', () => {
         await waitFor(() => {
             expect(result.current.options).toEqual(expectedOptions);
             expect(result.current.series).toEqual(expectedSeries);
+            expect(result.current.loading).toBeFalsy();
+            expect(result.current.error).toBeNull();
+        });
+    });
+
+    it('should return error when API.getUsageByMonth fails', async () => {
+        // Arrange
+        const errorMessage = 'API Error';
+        vi.spyOn(API, 'getUsageByMonth').mockRejectedValueOnce(new Error(errorMessage));
+
+        // Act
+        const { result } = renderHook(useUsageByMonthGraph);
+
+        // Assert
+        await waitFor(() => {
+            expect(result.current.error).toEqual(errorMessage);
             expect(result.current.loading).toBeFalsy();
         });
     });

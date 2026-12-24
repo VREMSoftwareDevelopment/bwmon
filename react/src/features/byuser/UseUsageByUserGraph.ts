@@ -36,11 +36,12 @@ interface UsageByUserGraphState {
     filter: string;
     setFilter: Dispatch<SetStateAction<string>>;
     loading: boolean;
+    error: string | null;
     pagination: PaginationControls;
 }
 
 const useUsageByUserGraph = (): UsageByUserGraphState => {
-    const { years, year, setYear, months, month, setMonth, filter, setFilter, data, loading } = useUsageByUser();
+    const { years, year, setYear, months, month, setMonth, filter, setFilter, data, loading, error } = useUsageByUser();
     const { page, setPage, rowsPerPage, pagination } = usePagination(data ? data.usage.length : 0, 'user');
     const [options, setOptions] = useState<ApexOptions>({});
     const [series, setSeries] = useState<ApexAxisChartSeries>([]);
@@ -73,7 +74,7 @@ const useUsageByUserGraph = (): UsageByUserGraphState => {
         }
     }, [data, page, rowsPerPage]);
 
-    return { options, series, years, year, setYear, months, month, setMonth, filter, setFilter, loading, pagination };
+    return { options, series, years, year, setYear, months, month, setMonth, filter, setFilter, loading, error, pagination };
 };
 
 export default useUsageByUserGraph;

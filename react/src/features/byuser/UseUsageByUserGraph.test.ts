@@ -19,6 +19,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ChangeEvent } from 'react';
 import { clearMemories } from '@hooks/Memory';
+import { API } from '@services';
 import useUsageByUserGraph from './UseUsageByUserGraph';
 
 vi.mock('@services/Usage');
@@ -86,6 +87,7 @@ describe('UseUsageByUserGraph', () => {
             expect(result.current.options).toEqual(expectedOptions);
             expect(result.current.series).toEqual(expectedSeries);
             expect(result.current.loading).toBeFalsy();
+            expect(result.current.error).toBeNull();
         });
     });
 
@@ -134,6 +136,21 @@ describe('UseUsageByUserGraph', () => {
         await waitFor(() => {
             expect(result.current.pagination).toMatchObject({ rowsPerPage: 27, page: 0 });
             expect(result.current.series[0]?.data).toHaveLength(27);
+        });
+    });
+
+    it('should return error when API.getUsageByUser fails', async () => {
+        // Arrange
+        const errorMessage = 'API Error';
+        vi.spyOn(API, 'getUsageByUser').mockRejectedValueOnce(new Error(errorMessage));
+
+        // Act
+        const { result } = renderHook(useUsageByUserGraph);
+
+        // Assert
+        await waitFor(() => {
+            expect(result.current.error).toEqual(errorMessage);
+            expect(result.current.loading).toBeFalsy();
         });
     });
 

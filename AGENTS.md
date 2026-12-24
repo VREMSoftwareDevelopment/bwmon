@@ -12,8 +12,8 @@
 - Mutation test threshold: 80%
 - Co-locate unit tests with source files (`*.test.ts`, `*.test.tsx`)
 - Use `MemoryRouter` (not `BrowserRouter`) for component testing
-- Use Testing Library (`@testing-library/react`, `user-event`)
-- E2E tests use `data-testid` attributes for element selection
+- Use Testing Library (`@testing-library/react`, `fireEvent`)
+- E2E tests select elements by `#id`
 
 ### Code Style
 
@@ -32,7 +32,7 @@
 
 ### Import Aliases
 
-Always use path aliases instead of relative imports: `@components`, `@hooks`, `@features`, `@services`, `@utils`, `@test-utils`.
+Use path aliases for imports across folders: `@components`, `@hooks`, `@features`, `@services`, `@utils`, `@test-utils`. Use relative imports inside a folder.
 
 ## Architectural Constraints
 
@@ -81,8 +81,8 @@ Rules:
 
 ### Logging
 
-- User-facing information goes to stdout
-- Errors go to stderr
+- Information, warnings and errors all go to stdout; no script redirects messages to stderr
+- `log()` in `server/bwmon.sh` writes to stdout and to `/opt/var/log/bwmon.log`
 
 ## Project-Specific Conventions
 

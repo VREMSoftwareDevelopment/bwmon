@@ -38,7 +38,7 @@ export default defineConfig({
         // { name: 'Google Chrome', use: { ...devices['Desktop Chrome'], channel: 'chrome' } },
     ],
     webServer: {
-        command: 'npm run start',
+        command: process.env.CI ? 'npm run serve -- --port 3000 --strictPort' : 'npm run start',
         url: 'http://localhost:3000/bwmon/',
         reuseExistingServer: !process.env.CI,
     },

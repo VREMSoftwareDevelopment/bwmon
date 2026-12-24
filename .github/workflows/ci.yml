@@ -10,7 +10,7 @@ on:
             - '.github/workflows/release-ci.yml'
             - '.github/workflows/codeql-analysis.yml'
             - '.github/workflows/mutation.yml'
-            - '.github/workflows/dependabot.yml'
+            - '.github/dependabot.yml'
     pull_request:
         branches-ignore:
             - gh-pages
@@ -19,7 +19,7 @@ on:
             - '.github/workflows/release-ci.yml'
             - '.github/workflows/codeql-analysis.yml'
             - '.github/workflows/mutation.yml'
-            - '.github/workflows/dependabot.yml'
+            - '.github/dependabot.yml'
 
 # Avoid overlapping runs and cancel in-progress runs on newer commits
 concurrency:
@@ -28,7 +28,7 @@ concurrency:
 
 # Reduce default permissions for security
 permissions:
-    contents: write
+    contents: read
 
 jobs:
     # Shell script linting
@@ -38,7 +38,7 @@ jobs:
         steps:
             - uses: actions/checkout@v7
             - name: Run ShellCheck
-              run: shellcheck -s sh server/*.sh
+              run: shellcheck -s sh server/*.sh server/S80bwmon scripts/release.sh
 
     # Build (produce production artifacts)
     build:
@@ -160,7 +160,7 @@ jobs:
               uses: actions/upload-artifact@v7
               with:
                   name: reports-duplication
-                  path: ./react/reports/duplication/html/
+                  path: ./react/reports/duplication/
 
     # Playwright E2E
     e2e:
@@ -196,6 +196,8 @@ jobs:
     deploy_reports:
         if: github.ref == 'refs/heads/main'
         runs-on: ubuntu-26.04
+        permissions:
+            contents: write
         needs: [e2e, duplication, analyze]
         steps:
             - name: Checkout repository

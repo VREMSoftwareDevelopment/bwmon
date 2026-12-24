@@ -52,7 +52,23 @@ describe('UseUsageByYearGraph', () => {
             expect(result.current.options).toEqual(expectedOptions([2013, 2012, 2011]));
             expect(result.current.series).toEqual(expectedSeries);
             expect(result.current.loading).toBeFalsy();
+            expect(result.current.error).toBeNull();
             expect(result.current.pagination).toMatchObject({ count: 3, minimum: 12, rowsPerPage: 3, page: 0 });
+        });
+    });
+
+    it('should return error when API.getUsageByYear fails', async () => {
+        // Arrange
+        const errorMessage = 'API Error';
+        vi.spyOn(API, 'getUsageByYear').mockRejectedValueOnce(new Error(errorMessage));
+
+        // Act
+        const { result } = renderHook(useUsageByYearGraph);
+
+        // Assert
+        await waitFor(() => {
+            expect(result.current.error).toEqual(errorMessage);
+            expect(result.current.loading).toBeFalsy();
         });
     });
 

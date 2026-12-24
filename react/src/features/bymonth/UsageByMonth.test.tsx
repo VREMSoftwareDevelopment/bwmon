@@ -20,6 +20,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { useSortDesc } from '@hooks';
+import type * as UseSort from '@hooks/UseSort';
 import UsageByMonth from './UsageByMonth';
 import useUsageByMonth from './UseUsageByMonth';
 import { elementById } from '@test-utils';
@@ -55,12 +56,13 @@ describe('UsageByMonth', () => {
 
     const theme = createTheme();
 
-    const renderComponent = () =>
-        render(
-            <ThemeProvider theme={theme}>
-                <UsageByMonth />
-            </ThemeProvider>
-        );
+    const themedComponent = () => (
+        <ThemeProvider theme={theme}>
+            <UsageByMonth />
+        </ThemeProvider>
+    );
+
+    const renderComponent = () => render(themedComponent());
 
     it('renders loading state', () => {
         vi.mocked(useUsageByMonth).mockReturnValue({ ...data, data: undefined, loading: true });
@@ -74,6 +76,20 @@ describe('UsageByMonth', () => {
         renderComponent();
         expect(screen.getByText('Failed to load data')).toBeInTheDocument();
         expect(screen.queryByTestId('month-header')).not.toBeInTheDocument();
+    });
+
+    it('renders no year selector, table or error when there is no data', () => {
+        // Arrange
+        vi.mocked(useUsageByMonth).mockReturnValue({ ...data, years: [], year: undefined, data: undefined });
+
+        // Act
+        renderComponent();
+
+        // Assert
+        expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('month-year')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('month-header')).not.toBeInTheDocument();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
     it('renders table header', () => {
@@ -156,5 +172,45 @@ describe('UsageByMonth', () => {
         fireEvent.click(screen.getByText('Total'));
         expect(useSortDesc('id').setAscending).toHaveBeenCalled();
         expect(useSortDesc('id').setOrderBy).toHaveBeenCalledWith('total');
+    });
+
+    it('renders the error in an alert', () => {
+        // Arrange
+        vi.mocked(useUsageByMonth).mockReturnValue({ ...data, data: undefined, error: 'Failed to load data' });
+
+        // Act
+        renderComponent();
+
+        // Assert
+        expect(screen.getByRole('alert')).toHaveTextContent('Failed to load data');
+    });
+
+    it('reverses the rows when the sort direction changes', async () => {
+        // Arrange
+        const { useSortDesc: actualUseSortDesc } = await vi.importActual<typeof UseSort>('@hooks/UseSort');
+        vi.mocked(useSortDesc).mockImplementation(actualUseSortDesc);
+        renderComponent();
+        expect(screen.getByTestId('month-data-0')).toHaveTextContent('February');
+
+        // Act
+        fireEvent.click(screen.getByText('Month'));
+
+        // Assert
+        expect(screen.getByTestId('month-data-0')).toHaveTextContent('January');
+    });
+
+    it('replaces the rows when new data arrives', () => {
+        // Arrange
+        const { rerender } = renderComponent();
+        expect(screen.getByTestId('month-data-0')).toHaveTextContent('January');
+        const usage = [{ id: 3, download: 300000, upload: 60000, total: 360000, percent: 30, average: 30000, days: 30 }];
+        vi.mocked(useUsageByMonth).mockReturnValue({ ...data, data: { ...data.data, usage } });
+
+        // Act
+        rerender(themedComponent());
+
+        // Assert
+        expect(screen.getByTestId('month-data-0')).toHaveTextContent('March');
+        expect(screen.queryByTestId('month-data-1')).not.toBeInTheDocument();
     });
 });
