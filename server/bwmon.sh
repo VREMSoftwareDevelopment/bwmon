@@ -93,7 +93,7 @@ mac_in_arp_table() {
 }
 
 mac_in_seen_hosts() {
-  grep "^${1} " "${SEENHOSTS}" 2> /dev/null | cut -f2 -d' '
+  grep "^${1} " "${SEENHOSTS}" 2> /dev/null | cut -f2 -d' ' | sed -n '1p'
 }
 
 find_mac() {

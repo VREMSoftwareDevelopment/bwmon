@@ -99,6 +99,7 @@ YYYY-MM,IP,MAC,USER,USAGE_IN,USAGE_OUT,CREATE_TIME,UPDATE_TIME
 - **POSIX shell only** - No bash-isms (runs on router's busybox shell)
 - **No `command -v`, no `mktemp`** - The router (BusyBox v1.25.1) has neither; use `type` and `/tmp/<name>_$$.tmp`. Exception: the temporary file of `hosts.seen` is in the data folder, because `mv` is atomic only inside one file system
 - **Use `bc` for math** - Shell has no built-in arithmetic for large numbers
+- **`awk` for full-field matches** - `bwmon.sh setup` and `bwmon.sh publish` need the BusyBox `awk` of the router (v1.25.1 has it, with `-v`)
 - **File locking** - Uses `/tmp/bwmon.lock` to prevent concurrent updates
 - **Flow Cache** - Disabled automatically for accurate packet counting (`install.sh` and every `bwmon.sh update` run `fc disable`); this can reduce router throughput
 - **ShellCheck** - CI runs `shellcheck -s sh server/*.sh server/S80bwmon scripts/release.sh test/server/*.sh test/server/stubs/*`; scripts must pass

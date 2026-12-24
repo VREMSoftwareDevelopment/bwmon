@@ -463,6 +463,18 @@ duplicate_rules_traffic_is_saved_once() {
   assert_usage "${OTHER_IP}" "${OTHER_MAC}" 4 3
 }
 
+duplicate_seen_host_lines_give_one_record() {
+  # Arrange
+  echo "${DEVICE_IP} ${DEVICE_MAC}" > "${SEEN_HOSTS}"
+  echo "${DEVICE_IP} ${NEW_MAC}" >> "${SEEN_HOSTS}"
+  set_traffic "${DEVICE_IP}" 5000 3000
+  # Act
+  run_bwmon update
+  # Assert
+  assert_usage "${DEVICE_IP}" "${DEVICE_MAC}" 5 3
+  [ "$(wc -l < "${USAGE_RECORDS}")" -eq 1 ] || fail "bwmonUsage.db does not have one line"
+}
+
 check_environment() {
   [ "$(nvram get lan_ifname)" = "eth0" ] || fail_arrangement "the nvram stub is not in use"
   bc -version > /dev/null 2>&1 || fail_arrangement "GNU bc is not installed"
@@ -510,6 +522,7 @@ run_scenario 16 "setup keeps the MAC of a similar IP address" setup_keeps_simila
 run_scenario 17 "setup adds rules for an IP address when another IP address contains a match of it" setup_adds_rules_for_contained_address
 run_scenario 18 "IP address does not get the user name of an IP address that contains a match of it" containing_address_does_not_give_user_name
 run_scenario 19 "traffic of duplicate rules is added together and saved once" duplicate_rules_traffic_is_saved_once
+run_scenario 20 "two hosts.seen lines for one IP address give one record with the first MAC" duplicate_seen_host_lines_give_one_record
 
 echo "Summary: ${PASSED} passed, ${FAILED} failed"
 [ "${FAILED}" -eq 0 ]
