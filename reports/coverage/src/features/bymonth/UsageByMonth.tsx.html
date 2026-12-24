@@ -37,28 +37,28 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>15/15</span>
+                <span class='fraction'>12/12</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>6/6</span>
+                <span class='fraction'>4/4</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>5/5</span>
+                <span class='fraction'>3/3</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>14/14</span>
+                <span class='fraction'>11/11</span>
             </div>
         
             
@@ -156,30 +156,7 @@
 <a name='L78'></a><a href='#L78'>78</a>
 <a name='L79'></a><a href='#L79'>79</a>
 <a name='L80'></a><a href='#L80'>80</a>
-<a name='L81'></a><a href='#L81'>81</a>
-<a name='L82'></a><a href='#L82'>82</a>
-<a name='L83'></a><a href='#L83'>83</a>
-<a name='L84'></a><a href='#L84'>84</a>
-<a name='L85'></a><a href='#L85'>85</a>
-<a name='L86'></a><a href='#L86'>86</a>
-<a name='L87'></a><a href='#L87'>87</a>
-<a name='L88'></a><a href='#L88'>88</a>
-<a name='L89'></a><a href='#L89'>89</a>
-<a name='L90'></a><a href='#L90'>90</a>
-<a name='L91'></a><a href='#L91'>91</a>
-<a name='L92'></a><a href='#L92'>92</a>
-<a name='L93'></a><a href='#L93'>93</a>
-<a name='L94'></a><a href='#L94'>94</a>
-<a name='L95'></a><a href='#L95'>95</a>
-<a name='L96'></a><a href='#L96'>96</a>
-<a name='L97'></a><a href='#L97'>97</a>
-<a name='L98'></a><a href='#L98'>98</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L81'></a><a href='#L81'>81</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -214,6 +191,10 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -227,27 +208,12 @@
 <span class="cline-any cline-yes">5x</span>
 <span class="cline-any cline-yes">16x</span>
 <span class="cline-any cline-yes">16x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">16x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">16x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-yes">3x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">16x</span>
 <span class="cline-any cline-yes">16x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">16x</span>
-<span class="cline-any cline-yes">16x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -288,8 +254,6 @@
  * Bandwidth Monitor
  */
 &nbsp;
-import { useMemo } from 'react';
-import type { MouseEvent } from 'react';
 import { Paper, Table, TableContainer } from '@mui/material';
 import type { SelectChangeEvent } from '@mui/material';
 import {
@@ -303,8 +267,8 @@ import {
     Toolbar,
 } from '@components';
 import type { UsageSummary, UsageWithPercent } from '@services';
-import { toMonth, toPercent, usageInGBytes, comparator, isAscending, sort } from '@utils';
-import { useSortDesc } from '@hooks';
+import { toMonth, toPercent, usageInGBytes } from '@utils';
+import { useSortDesc, useSortedRows } from '@hooks';
 import { useUsageByMonth } from '.';
 &nbsp;
 type MonthRow = UsageWithPercent&lt;UsageSummary&gt;;
@@ -323,30 +287,15 @@ const cellInfos: CellInfo&lt;MonthRow&gt;[] = [
 &nbsp;
 const UsageByMonth = () =&gt; {
     const { years, year, setYear, data, loading, error } = useUsageByMonth();
-    const { ascending, setAscending, orderBy, setOrderBy } = useSortDesc(monthCell.id);
+    const sortState = useSortDesc(monthCell.id);
+    const { sortedData, headerProps } = useSortedRows(data?.usage, sortState);
 &nbsp;
     const handleChangeYear = (event: SelectChangeEvent&lt;number&gt;) =&gt; setYear(event.target.value);
-&nbsp;
-    const handleRequestSort = (event: MouseEvent&lt;unknown&gt;, property: string) =&gt; {
-        setAscending(isAscending(orderBy, property, ascending));
-        setOrderBy(property);
-    };
-&nbsp;
-    const sortedData = useMemo(
-        () =&gt; (data?.usage ? sort(data.usage, comparator&lt;MonthRow&gt;(ascending, orderBy)) : []),
-        [data?.usage, ascending, orderBy]
-    );
 &nbsp;
     const displayData = () =&gt;
         data ? (
             &lt;Table stickyHeader size="small"&gt;
-                &lt;Header
-                    prefix="month"
-                    cellInfos={cellInfos}
-                    onRequestSort={handleRequestSort}
-                    ascending={ascending}
-                    orderBy={orderBy}
-                /&gt;
+                &lt;Header prefix="month" cellInfos={cellInfos} {...headerProps} /&gt;
                 &lt;Body prefix="month" cellInfos={cellInfos} values={sortedData} /&gt;
                 &lt;Footer prefix="month" cellInfos={cellInfos} values={data.total} /&gt;
             &lt;/Table&gt;
@@ -374,7 +323,7 @@ export default UsageByMonth;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
-                at 2026-12-24T18:42:31.479Z
+                at 2026-12-24T19:55:09.983Z
             </div>
         <script src="../../../prettify.js"></script>
         <script src="../../../sorter.js"></script>
