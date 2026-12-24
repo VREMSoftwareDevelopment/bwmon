@@ -38,7 +38,16 @@ jobs:
         steps:
             - uses: actions/checkout@v7
             - name: Run ShellCheck
-              run: shellcheck -s sh server/*.sh server/S80bwmon scripts/release.sh
+              run: shellcheck -s sh server/*.sh server/S80bwmon scripts/release.sh test/server/*.sh test/server/stubs/*
+
+    # Server script tests
+    server_tests:
+        runs-on: ubuntu-26.04
+        needs: []
+        steps:
+            - uses: actions/checkout@v7
+            - name: Run server tests
+              run: sh test/server/run.sh
 
     # Build (produce production artifacts)
     build:
@@ -113,7 +122,7 @@ jobs:
     # Unit tests + coverage
     unit_tests:
         runs-on: ubuntu-26.04
-        needs: [build, shellcheck]
+        needs: [build, shellcheck, server_tests]
         defaults:
             run:
                 working-directory: react

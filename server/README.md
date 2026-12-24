@@ -18,7 +18,10 @@ Shell scripts for bandwidth monitoring on AsusWRT-Merlin routers.
 
 1. **iptables chain** (`RRDIPT`) counts bytes per IP address
 2. **Cron job** runs `bwmon.sh update` to collect data (see [Cron Schedule](#cron-schedule))
-3. **ARP table** (`/proc/net/arp`) identifies connected devices
+3. **MAC lookup** attributes the traffic of each IP address to a MAC, in this order:
+   - ARP table (`/proc/net/arp`), zero MACs excluded
+   - `hosts.seen`, for devices that left the network
+   - No MAC: `WARNING` in the log, the traffic is not saved
 4. **User resolution** maps MAC/IP to usernames via:
    - `/etc/hosts.dnsmasq`
    - `/etc/dnsmasq/hosts/hosts`
@@ -71,6 +74,14 @@ bwmon.sh publish <path>  # Publish without collecting
 YYYY-MM,MAC,IP,USAGE_IN,USAGE_OUT,CREATE_TIME,UPDATE_TIME
 ```
 
+### Seen Hosts (hosts.seen)
+
+Written by `bwmon.sh setup`, one line per IP address with the newest MAC:
+
+```
+IP MAC
+```
+
 ### Output Database (usage.db)
 
 Served to the React frontend:
@@ -86,10 +97,21 @@ YYYY-MM,IP,MAC,USER,USAGE_IN,USAGE_OUT,CREATE_TIME,UPDATE_TIME
 ## Development Constraints
 
 - **POSIX shell only** - No bash-isms (runs on router's busybox shell)
+- **No `command -v`, no `mktemp`** - The router (BusyBox v1.25.1) has neither; use `type` and `/tmp/<name>_$$.tmp`. Exception: the temporary file of `hosts.seen` is in the data folder, because `mv` is atomic only inside one file system
 - **Use `bc` for math** - Shell has no built-in arithmetic for large numbers
 - **File locking** - Uses `/tmp/bwmon.lock` to prevent concurrent updates
 - **Flow Cache** - Disabled automatically for accurate packet counting (`install.sh` and every `bwmon.sh update` run `fc disable`); this can reduce router throughput
-- **ShellCheck** - CI runs `shellcheck -s sh server/*.sh server/S80bwmon scripts/release.sh`; scripts must pass
+- **ShellCheck** - CI runs `shellcheck -s sh server/*.sh server/S80bwmon scripts/release.sh test/server/*.sh test/server/stubs/*`; scripts must pass
+
+## Tests
+
+Precondition: a running Docker daemon.
+
+```bash
+sh test/server/run.sh
+```
+
+The `server_tests` job in CI runs them.
 
 ## Installation Paths
 

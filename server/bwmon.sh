@@ -42,6 +42,8 @@ USAGE_DB="bwmonUsage.db"
 OUTPUT_DB="usage.db"
 USAGEDB=${2}/${USAGE_DB}
 OUTPUTDB=${2}/${OUTPUT_DB}
+SEENHOSTS=${2}/hosts.seen
+ZERO_MAC="00:00:00:00:00:00"
 DESTDB=/opt/share/www/bwmon/${OUTPUT_DB}
 DESTLOG=/opt/var/log/bwmon.log
 
@@ -75,7 +77,7 @@ usage() {
   do
     # shellcheck disable=SC2018,SC2019
     MACU=$(echo "$MAC" | tr 'a-z' 'A-Z')
-    USER=$(grep "${IP} " "${USERSFILE}" | cut -f2 -s -d' ' )
+    USER=$(awk -v address="${IP}" '$1 == address { print $2; exit }' "${USERSFILE}")
     if [ -z "$USER" ]; then
       USER=$(grep "${MAC}" "${MACNAMESFILE}" | cut -f1 -s -d',' )
       [ -z "$USER" ] && USER="${MAC}"
@@ -86,47 +88,105 @@ usage() {
   mv -f "${OUTPUTDB}" "${DESTDB}"
 }
 
+mac_in_arp_table() {
+  grep "^${1} " /proc/net/arp | tr -s ' ' | cut -f4 -d' ' | grep -v "${ZERO_MAC}" | sed -n '1p'
+}
+
+mac_in_seen_hosts() {
+  grep "^${1} " "${SEENHOSTS}" 2> /dev/null | cut -f2 -d' '
+}
+
+find_mac() {
+  FOUND_MAC=$(mac_in_arp_table "${1}")
+  [ -n "${FOUND_MAC}" ] || FOUND_MAC=$(mac_in_seen_hosts "${1}")
+  # shellcheck disable=SC2018,SC2019
+  echo "${FOUND_MAC}" | tr 'a-z' 'A-Z'
+}
+
+add_usage() {
+  IP=${1}
+  MACU=${2}
+  IN=${3}
+  OUT=${4}
+  # log "DEBUG: New traffic for ${MACU} since last update : ${IN}k:${OUT}k"
+  CURRENT_MONTH=$(date +'%Y-%m')
+  LINE=$(grep "${CURRENT_MONTH},${MACU}" "${USAGEDB}")
+  if [ -z "${LINE}" ]; then
+    log "DEBUG: ${CURRENT_MONTH},${MACU} new month and host!"
+    USAGE_IN=0
+    USAGE_OUT=0
+    CREATE_TIME=$(date +%s)
+  else
+    USAGE_IN=$(echo "${LINE}" | cut -f4 -s -d, )
+    USAGE_OUT=$(echo "${LINE}" | cut -f5 -s -d, )
+    CREATE_TIME=$(echo "${LINE}" | cut -f6 -s -d, )
+  fi
+  # log "DEBUG: Usage before: ${USAGE_IN}k:${USAGE_OUT}k"
+  USAGE_IN=$(echo "${USAGE_IN}+${IN}" | bc)
+  USAGE_OUT=$(echo "${USAGE_OUT}+${OUT}" | bc)
+  # log "DEBUG: Usage after : ${USAGE_IN}k:${USAGE_OUT}k"
+  UPDATE_TIME=$(date +%s)
+  grep -v "${CURRENT_MONTH},${MACU}" "${USAGEDB}" > /tmp/db_$$.tmp
+  mv /tmp/db_$$.tmp "${USAGEDB}"
+  echo "${CURRENT_MONTH},${MACU},${IP},${USAGE_IN},${USAGE_OUT},${CREATE_TIME},${UPDATE_TIME}" >> "${USAGEDB}"
+}
+
+save_traffic() {
+  BYTES_IN=0
+  BYTES_OUT=0
+  while read -r _PKTS BYTES _TARGET _PROT _OPT _IFIN _IFOUT SRC DST
+  do
+    [ "${DST}" = "${1}" ] && BYTES_IN="${BYTES_IN}+${BYTES}"
+    [ "${SRC}" = "${1}" ] && BYTES_OUT="${BYTES_OUT}+${BYTES}"
+  done < /tmp/traffic_$$.tmp
+  TRAFFIC_IN=$(echo "(${BYTES_IN})/1000" | bc)
+  TRAFFIC_OUT=$(echo "(${BYTES_OUT})/1000" | bc)
+  [ "${TRAFFIC_IN}" -gt 0 ] || [ "${TRAFFIC_OUT}" -gt 0 ] || return
+  TRAFFIC_MAC=$(find_mac "${1}")
+  if [ -z "${TRAFFIC_MAC}" ]; then
+    log "WARNING : No MAC for ${1}, traffic is not saved : ${TRAFFIC_IN}k:${TRAFFIC_OUT}k"
+    return
+  fi
+  add_usage "${1}" "${TRAFFIC_MAC}" "${TRAFFIC_IN}" "${TRAFFIC_OUT}"
+}
+
 update() {
   # Read and reset counters
   iptables -L RRDIPT -vnxZ -t filter > /tmp/traffic_$$.tmp
-  grep -v "0x0" /proc/net/arp | while read -r IP _TYPE _FLAGS MAC _MASK _IFACE
+  SAVED_ADDRESSES=" "
+  # Only the download rules of each IP have the source 0.0.0.0/0
+  while read -r _PKTS _BYTES _TARGET _PROT _OPT _IFIN _IFOUT SOURCE DESTINATION
   do
-    # shellcheck disable=SC2018,SC2019
-    MACU=$(echo "$MAC" | tr 'a-z' 'A-Z')
-    echo 0 > /tmp/in_$$.tmp
-    echo 0 > /tmp/out_$$.tmp
-    grep "${IP}" /tmp/traffic_$$.tmp | while read -r _PKTS BYTES _TARGET _PROT _OPT _IFIN _IFOUT SRC DST
-    do
-      [ "${DST}" = "${IP}" ] && echo "${BYTES}/1000" | bc > /tmp/in_$$.tmp
-      [ "${SRC}" = "${IP}" ] && echo "${BYTES}/1000" | bc > /tmp/out_$$.tmp
-    done
-    IN=$(cat /tmp/in_$$.tmp)
-    OUT=$(cat /tmp/out_$$.tmp)
-    if [ "${IN}" -gt 0 ] || [ "${OUT}" -gt 0 ]; then
-      # log "DEBUG: New traffic for ${MACU} since last update : ${IN}k:${OUT}k"
-      CURRENT_MONTH=$(date +'%Y-%m')
-      LINE=$(grep "${CURRENT_MONTH},${MACU}" "${USAGEDB}")
-      if [ -z "${LINE}" ]; then
-        log "DEBUG: ${CURRENT_MONTH},${MACU} new month and host!"
-        USAGE_IN=0
-        USAGE_OUT=0
-        CREATE_TIME=$(date +%s)
-      else
-        USAGE_IN=$(echo "${LINE}" | cut -f4 -s -d, )
-        USAGE_OUT=$(echo "${LINE}" | cut -f5 -s -d, )
-        CREATE_TIME=$(echo "${LINE}" | cut -f6 -s -d, )
-      fi
-      # log "DEBUG: Usage before: ${USAGE_IN}k:${USAGE_OUT}k"
-      USAGE_IN=$(echo "${USAGE_IN}+${IN}" | bc)
-      USAGE_OUT=$(echo "${USAGE_OUT}+${OUT}" | bc)
-      # log "DEBUG: Usage after : ${USAGE_IN}k:${USAGE_OUT}k"
-      UPDATE_TIME=$(date +%s)
-      grep -v "${CURRENT_MONTH},${MACU}" "${USAGEDB}" > /tmp/db_$$.tmp
-      mv /tmp/db_$$.tmp "${USAGEDB}"
-      echo "${CURRENT_MONTH},${MACU},${IP},${USAGE_IN},${USAGE_OUT},${CREATE_TIME},${UPDATE_TIME}" >> "${USAGEDB}"
-    fi
-  done
+    [ "${SOURCE}" = "0.0.0.0/0" ] || continue
+    case "${SAVED_ADDRESSES}" in *" ${DESTINATION} "*) continue ;; esac
+    save_traffic "${DESTINATION}"
+    SAVED_ADDRESSES="${SAVED_ADDRESSES}${DESTINATION} "
+  done < /tmp/traffic_$$.tmp
   rm -f /tmp/*_$$.tmp
+}
+
+add_rules() {
+  # Add iptable rules (if non existing).
+  if ! iptables -nL RRDIPT | awk -v address="${1}" '$4 == address || $5 == address { found = 1 } END { exit !found }'; then
+    iptables -I RRDIPT -d "${1}" -j RETURN
+    iptables -I RRDIPT -s "${1}" -j RETURN
+  fi
+}
+
+remember_host() {
+  [ "${2}" = "${ZERO_MAC}" ] && return
+  grep "^${1} ${2}$" "${SEENHOSTS}" > /dev/null 2>&1 && return
+  # The temporary file is not in /tmp because mv is atomic only inside one file system
+  { grep -v "^${1} " "${SEENHOSTS}" 2> /dev/null; echo "${1} ${2}"; } > "${SEENHOSTS}_$$.tmp"
+  mv -f "${SEENHOSTS}_$$.tmp" "${SEENHOSTS}"
+}
+
+add_interface_hosts() {
+  sed '1d' /proc/net/arp | grep "${1}" | while read -r IP _TYPE _FLAGS MAC _MASK _IFACE
+  do
+    add_rules "${IP}"
+    remember_host "${IP}" "${MAC}"
+  done
 }
 
 create() {
@@ -140,24 +200,9 @@ create() {
     fi
     iptables -I FORWARD -j RRDIPT
   fi
-  # LAN0 For each host in the ARP table
-  grep "${LAN0_IFACE}" /proc/net/arp | while read -r IP _TYPE _FLAGS MAC _MASK _IFACE
-  do
-    # Add iptable rules (if non existing).
-    if ! iptables -nL RRDIPT | grep "${IP} " > /dev/null; then
-      iptables -I RRDIPT -d "${IP}" -j RETURN
-      iptables -I RRDIPT -s "${IP}" -j RETURN
-    fi
-  done
-  # LAN1 For each host in the ARP table
-  grep "${LAN1_IFACE}" /proc/net/arp | while read -r IP _TYPE _FLAGS MAC _MASK _IFACE
-  do
-    # Add iptable rules (if non existing).
-    if ! iptables -nL RRDIPT | grep "${IP} " > /dev/null; then
-      iptables -I RRDIPT -d "${IP}" -j RETURN
-      iptables -I RRDIPT -s "${IP}" -j RETURN
-    fi
-  done
+  # For each host in the ARP table
+  add_interface_hosts "${LAN0_IFACE}"
+  add_interface_hosts "${LAN1_IFACE}"
 }
 
 fcdisable() {

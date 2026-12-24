@@ -67,6 +67,7 @@ Use path aliases for imports across folders: `@components`, `@hooks`, `@features
 - POSIX shell only (see [Development Constraints](server/README.md#development-constraints))
 - Limit dependencies to tools available on AsusWRT-Merlin
 - Preserve compatibility with existing installations
+- New or changed code requires tests in `test/server/test.sh`; run them with `sh test/server/run.sh` (needs Docker)
 
 ### Data Format
 
