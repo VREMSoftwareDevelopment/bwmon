@@ -1,70 +1,70 @@
-<testsuites id="" name="" tests="29" failures="0" skipped="0" errors="0" time="28.049578">
-<testsuite name="App.e2e.test.ts" timestamp="2026-12-24T19:56:19.858Z" hostname="chromium" tests="1" failures="0" skipped="0" time="0.854" errors="0">
-<testcase name="App e2e › header element" classname="App.e2e.test.ts" time="0.854">
+<testsuites id="" name="" tests="29" failures="0" skipped="0" errors="0" time="27.535849000000002">
+<testsuite name="App.e2e.test.ts" timestamp="2026-12-24T21:59:30.034Z" hostname="chromium" tests="1" failures="0" skipped="0" time="0.845" errors="0">
+<testcase name="App e2e › header element" classname="App.e2e.test.ts" time="0.845">
 </testcase>
 </testsuite>
-<testsuite name="Navigation.e2e.test.ts" timestamp="2026-12-24T19:56:19.858Z" hostname="chromium" tests="6" failures="0" skipped="0" time="5.089" errors="0">
-<testcase name="Navigation e2e › Usage by Year" classname="Navigation.e2e.test.ts" time="0.813">
+<testsuite name="Navigation.e2e.test.ts" timestamp="2026-12-24T21:59:30.034Z" hostname="chromium" tests="6" failures="0" skipped="0" time="4.823" errors="0">
+<testcase name="Navigation e2e › Usage by Year" classname="Navigation.e2e.test.ts" time="0.802">
 </testcase>
-<testcase name="Navigation e2e › Usage by Year Graph" classname="Navigation.e2e.test.ts" time="0.904">
+<testcase name="Navigation e2e › Usage by Year Graph" classname="Navigation.e2e.test.ts" time="0.796">
 </testcase>
-<testcase name="Navigation e2e › Usage by Month" classname="Navigation.e2e.test.ts" time="0.828">
+<testcase name="Navigation e2e › Usage by Month" classname="Navigation.e2e.test.ts" time="0.834">
 </testcase>
-<testcase name="Navigation e2e › Usage by Month Graph" classname="Navigation.e2e.test.ts" time="0.944">
+<testcase name="Navigation e2e › Usage by Month Graph" classname="Navigation.e2e.test.ts" time="0.797">
 </testcase>
-<testcase name="Navigation e2e › Usage by User" classname="Navigation.e2e.test.ts" time="0.8">
+<testcase name="Navigation e2e › Usage by User" classname="Navigation.e2e.test.ts" time="0.785">
 </testcase>
-<testcase name="Navigation e2e › Usage by User Graph" classname="Navigation.e2e.test.ts" time="0.8">
+<testcase name="Navigation e2e › Usage by User Graph" classname="Navigation.e2e.test.ts" time="0.809">
 </testcase>
 </testsuite>
-<testsuite name="UsageByMonth.e2e.test.ts" timestamp="2026-12-24T19:56:19.858Z" hostname="chromium" tests="6" failures="0" skipped="0" time="5.794" errors="0">
-<testcase name="UsageByMonth e2e › should have footer" classname="UsageByMonth.e2e.test.ts" time="0.855">
+<testsuite name="UsageByMonth.e2e.test.ts" timestamp="2026-12-24T21:59:30.034Z" hostname="chromium" tests="6" failures="0" skipped="0" time="5.622" errors="0">
+<testcase name="UsageByMonth e2e › should have footer" classname="UsageByMonth.e2e.test.ts" time="0.764">
 </testcase>
 <testcase name="UsageByMonth e2e › should have table" classname="UsageByMonth.e2e.test.ts" time="0.777">
 </testcase>
-<testcase name="UsageByMonth e2e › should sort by month descending" classname="UsageByMonth.e2e.test.ts" time="0.78">
+<testcase name="UsageByMonth e2e › should sort by month descending" classname="UsageByMonth.e2e.test.ts" time="0.764">
 </testcase>
-<testcase name="UsageByMonth e2e › should sort by month ascending" classname="UsageByMonth.e2e.test.ts" time="0.878">
+<testcase name="UsageByMonth e2e › should sort by month ascending" classname="UsageByMonth.e2e.test.ts" time="0.813">
 </testcase>
-<testcase name="UsageByMonth e2e › should show different information when changing year" classname="UsageByMonth.e2e.test.ts" time="1.095">
+<testcase name="UsageByMonth e2e › should show different information when changing year" classname="UsageByMonth.e2e.test.ts" time="1.128">
 </testcase>
-<testcase name="UsageByMonth e2e › should keep year when switching to graph" classname="UsageByMonth.e2e.test.ts" time="1.409">
-</testcase>
-</testsuite>
-<testsuite name="UsageByUser.e2e.test.ts" timestamp="2026-12-24T19:56:19.858Z" hostname="chromium" tests="13" failures="0" skipped="0" time="12.925" errors="0">
-<testcase name="UsageByUser e2e › should have footer" classname="UsageByUser.e2e.test.ts" time="0.872">
-</testcase>
-<testcase name="UsageByUser e2e › should have table" classname="UsageByUser.e2e.test.ts" time="0.794">
-</testcase>
-<testcase name="UsageByUser e2e › should sort by IP ascending" classname="UsageByUser.e2e.test.ts" time="0.864">
-</testcase>
-<testcase name="UsageByUser e2e › should sort by IP descending" classname="UsageByUser.e2e.test.ts" time="0.864">
-</testcase>
-<testcase name="UsageByUser e2e › should sort by MAC" classname="UsageByUser.e2e.test.ts" time="0.847">
-</testcase>
-<testcase name="UsageByUser e2e › should sort by user" classname="UsageByUser.e2e.test.ts" time="0.897">
-</testcase>
-<testcase name="UsageByUser e2e › should sort by total" classname="UsageByUser.e2e.test.ts" time="0.832">
-</testcase>
-<testcase name="UsageByUser e2e › should show different information when changing year" classname="UsageByUser.e2e.test.ts" time="1.108">
-</testcase>
-<testcase name="UsageByUser e2e › should show different information when changing month" classname="UsageByUser.e2e.test.ts" time="1.118">
-</testcase>
-<testcase name="UsageByUser e2e › should show different information when rows per page" classname="UsageByUser.e2e.test.ts" time="0.813">
-</testcase>
-<testcase name="UsageByUser e2e › should show different information when changing IP/MAC/User" classname="UsageByUser.e2e.test.ts" time="0.842">
-</testcase>
-<testcase name="UsageByUser e2e › should keep year, month and filter when switching to graph and back" classname="UsageByUser.e2e.test.ts" time="2.181">
-</testcase>
-<testcase name="UsageByUser e2e › should keep rows per page when switching to graph" classname="UsageByUser.e2e.test.ts" time="0.893">
+<testcase name="UsageByMonth e2e › should keep year when switching to graph" classname="UsageByMonth.e2e.test.ts" time="1.376">
 </testcase>
 </testsuite>
-<testsuite name="UsageByYear.e2e.test.ts" timestamp="2026-12-24T19:56:19.858Z" hostname="chromium" tests="3" failures="0" skipped="0" time="2.375" errors="0">
-<testcase name="UsageByYear e2e › should have table" classname="UsageByYear.e2e.test.ts" time="0.765">
+<testsuite name="UsageByUser.e2e.test.ts" timestamp="2026-12-24T21:59:30.034Z" hostname="chromium" tests="13" failures="0" skipped="0" time="12.893" errors="0">
+<testcase name="UsageByUser e2e › should have footer" classname="UsageByUser.e2e.test.ts" time="0.785">
 </testcase>
-<testcase name="UsageByYear e2e › should sort by year descending" classname="UsageByYear.e2e.test.ts" time="0.781">
+<testcase name="UsageByUser e2e › should have table" classname="UsageByUser.e2e.test.ts" time="0.815">
 </testcase>
-<testcase name="UsageByYear e2e › should sort by year ascending" classname="UsageByYear.e2e.test.ts" time="0.829">
+<testcase name="UsageByUser e2e › should sort by IP ascending" classname="UsageByUser.e2e.test.ts" time="0.819">
+</testcase>
+<testcase name="UsageByUser e2e › should sort by IP descending" classname="UsageByUser.e2e.test.ts" time="0.86">
+</testcase>
+<testcase name="UsageByUser e2e › should sort by MAC" classname="UsageByUser.e2e.test.ts" time="0.859">
+</testcase>
+<testcase name="UsageByUser e2e › should sort by user" classname="UsageByUser.e2e.test.ts" time="0.864">
+</testcase>
+<testcase name="UsageByUser e2e › should sort by total" classname="UsageByUser.e2e.test.ts" time="0.833">
+</testcase>
+<testcase name="UsageByUser e2e › should show different information when changing year" classname="UsageByUser.e2e.test.ts" time="1.127">
+</testcase>
+<testcase name="UsageByUser e2e › should show different information when changing month" classname="UsageByUser.e2e.test.ts" time="1.117">
+</testcase>
+<testcase name="UsageByUser e2e › should show different information when rows per page" classname="UsageByUser.e2e.test.ts" time="0.815">
+</testcase>
+<testcase name="UsageByUser e2e › should show different information when changing IP/MAC/User" classname="UsageByUser.e2e.test.ts" time="0.843">
+</testcase>
+<testcase name="UsageByUser e2e › should keep year, month and filter when switching to graph and back" classname="UsageByUser.e2e.test.ts" time="2.228">
+</testcase>
+<testcase name="UsageByUser e2e › should keep rows per page when switching to graph" classname="UsageByUser.e2e.test.ts" time="0.928">
+</testcase>
+</testsuite>
+<testsuite name="UsageByYear.e2e.test.ts" timestamp="2026-12-24T21:59:30.034Z" hostname="chromium" tests="3" failures="0" skipped="0" time="2.34" errors="0">
+<testcase name="UsageByYear e2e › should have table" classname="UsageByYear.e2e.test.ts" time="0.762">
+</testcase>
+<testcase name="UsageByYear e2e › should sort by year descending" classname="UsageByYear.e2e.test.ts" time="0.762">
+</testcase>
+<testcase name="UsageByYear e2e › should sort by year ascending" classname="UsageByYear.e2e.test.ts" time="0.816">
 </testcase>
 </testsuite>
 </testsuites>
