@@ -38,7 +38,7 @@ jobs:
         steps:
             - uses: actions/checkout@v7
             - name: Run ShellCheck
-              run: shellcheck -s sh server/*.sh server/S80bwmon scripts/release.sh test/server/*.sh test/server/stubs/*
+              run: shellcheck -s sh server/*.sh server/S80bwmon scripts/release.sh server/test/*.sh server/test/stubs/*
 
     # Server script tests
     server_tests:
@@ -47,7 +47,7 @@ jobs:
         steps:
             - uses: actions/checkout@v7
             - name: Run server tests
-              run: sh test/server/run.sh
+              run: sh server/test/run.sh
 
     # Build (produce production artifacts)
     build:

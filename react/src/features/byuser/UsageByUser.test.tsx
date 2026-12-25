@@ -23,7 +23,7 @@ import { useSortAsc } from '@hooks';
 import type * as UseSort from '@hooks/UseSort';
 import { clearMemories } from '@hooks/Memory';
 import { Search } from '@components';
-import { fromIPv4 } from '@utils';
+import { fromIP } from '@utils';
 import UsageByUser from './UsageByUser';
 import useUsageByUser from './UseUsageByUser';
 import { elementById } from '@test-utils';
@@ -337,7 +337,7 @@ describe('UsageByUser', () => {
         usage: [
             {
                 id: 1,
-                IP: fromIPv4('192.168.0.11'),
+                IP: fromIP('192.168.0.11'),
                 MAC: '11:00:00:00:00:00',
                 user: 'User11',
                 download: 100000,
@@ -353,7 +353,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 2,
-                IP: fromIPv4('192.168.0.12'),
+                IP: fromIP('192.168.0.12'),
                 MAC: '12:00:00:00:00:00',
                 user: 'User12',
                 download: 200000,
@@ -369,7 +369,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 3,
-                IP: fromIPv4('192.168.0.13'),
+                IP: fromIP('192.168.0.13'),
                 MAC: '13:00:00:00:00:00',
                 user: 'User13',
                 download: 300000,
@@ -385,7 +385,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 4,
-                IP: fromIPv4('192.168.0.14'),
+                IP: fromIP('192.168.0.14'),
                 MAC: '14:00:00:00:00:00',
                 user: 'User14',
                 download: 400000,
@@ -401,7 +401,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 5,
-                IP: fromIPv4('192.168.0.15'),
+                IP: fromIP('192.168.0.15'),
                 MAC: '15:00:00:00:00:00',
                 user: 'User15',
                 download: 500000,
@@ -417,7 +417,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 6,
-                IP: fromIPv4('192.168.0.16'),
+                IP: fromIP('192.168.0.16'),
                 MAC: '16:00:00:00:00:00',
                 user: 'User16',
                 download: 600000,
@@ -433,7 +433,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 7,
-                IP: fromIPv4('192.168.0.17'),
+                IP: fromIP('192.168.0.17'),
                 MAC: '17:00:00:00:00:00',
                 user: 'User17',
                 download: 700000,
@@ -449,7 +449,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 8,
-                IP: fromIPv4('192.168.0.18'),
+                IP: fromIP('192.168.0.18'),
                 MAC: '18:00:00:00:00:00',
                 user: 'User18',
                 download: 800000,
@@ -465,7 +465,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 9,
-                IP: fromIPv4('192.168.0.19'),
+                IP: fromIP('192.168.0.19'),
                 MAC: '19:00:00:00:00:00',
                 user: 'User19',
                 download: 900000,
@@ -481,7 +481,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 10,
-                IP: fromIPv4('192.168.0.21'),
+                IP: fromIP('192.168.0.21'),
                 MAC: '21:00:00:00:00:00',
                 user: 'User21',
                 download: 1000000,
@@ -497,7 +497,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 11,
-                IP: fromIPv4('192.168.0.22'),
+                IP: fromIP('192.168.0.22'),
                 MAC: '22:00:00:00:00:00',
                 user: 'User22',
                 download: 2000000,
@@ -513,7 +513,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 12,
-                IP: fromIPv4('192.168.0.23'),
+                IP: fromIP('192.168.0.23'),
                 MAC: '23:00:00:00:00:00',
                 user: 'User23',
                 download: 3000000,
@@ -529,7 +529,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 13,
-                IP: fromIPv4('192.168.0.24'),
+                IP: fromIP('192.168.0.24'),
                 MAC: '24:00:00:00:00:00',
                 user: 'User24',
                 download: 4000000,
@@ -545,7 +545,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 14,
-                IP: fromIPv4('192.168.0.25'),
+                IP: fromIP('192.168.0.25'),
                 MAC: '25:00:00:00:00:00',
                 user: 'User25',
                 download: 5000000,
@@ -561,7 +561,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 15,
-                IP: fromIPv4('192.168.0.26'),
+                IP: fromIP('192.168.0.26'),
                 MAC: '26:00:00:00:00:00',
                 user: 'User26',
                 download: 6000000,
@@ -577,7 +577,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 16,
-                IP: fromIPv4('192.168.0.27'),
+                IP: fromIP('192.168.0.27'),
                 MAC: '27:00:00:00:00:00',
                 user: 'User27',
                 download: 7000000,
@@ -593,7 +593,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 17,
-                IP: fromIPv4('192.168.0.28'),
+                IP: fromIP('192.168.0.28'),
                 MAC: '28:00:00:00:00:00',
                 user: 'User28',
                 download: 8000000,
@@ -609,7 +609,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 18,
-                IP: fromIPv4('192.168.0.29'),
+                IP: fromIP('192.168.0.29'),
                 MAC: '29:00:00:00:00:00',
                 user: 'User29',
                 download: 9000000,
@@ -625,7 +625,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 19,
-                IP: fromIPv4('192.168.0.31'),
+                IP: fromIP('192.168.0.31'),
                 MAC: '31:00:00:00:00:00',
                 user: 'User31',
                 download: 10000000,
@@ -641,7 +641,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 20,
-                IP: fromIPv4('192.168.0.32'),
+                IP: fromIP('192.168.0.32'),
                 MAC: '32:00:00:00:00:00',
                 user: 'User32',
                 download: 20000000,
@@ -657,7 +657,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 21,
-                IP: fromIPv4('192.168.0.33'),
+                IP: fromIP('192.168.0.33'),
                 MAC: '33:00:00:00:00:00',
                 user: 'User33',
                 download: 30000000,
@@ -673,7 +673,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 22,
-                IP: fromIPv4('192.168.0.34'),
+                IP: fromIP('192.168.0.34'),
                 MAC: '34:00:00:00:00:00',
                 user: 'User34',
                 download: 40000000,
@@ -689,7 +689,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 23,
-                IP: fromIPv4('192.168.0.35'),
+                IP: fromIP('192.168.0.35'),
                 MAC: '35:00:00:00:00:00',
                 user: 'User35',
                 download: 50000000,
@@ -705,7 +705,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 24,
-                IP: fromIPv4('192.168.0.36'),
+                IP: fromIP('192.168.0.36'),
                 MAC: '36:00:00:00:00:00',
                 user: 'User36',
                 download: 60000000,
@@ -721,7 +721,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 25,
-                IP: fromIPv4('192.168.0.37'),
+                IP: fromIP('192.168.0.37'),
                 MAC: '37:00:00:00:00:00',
                 user: 'User37',
                 download: 70000000,
@@ -737,7 +737,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 26,
-                IP: fromIPv4('192.168.0.38'),
+                IP: fromIP('192.168.0.38'),
                 MAC: '38:00:00:00:00:00',
                 user: 'User38',
                 download: 80000000,
@@ -753,7 +753,7 @@ describe('UsageByUser', () => {
             },
             {
                 id: 27,
-                IP: fromIPv4('192.168.0.39'),
+                IP: fromIP('192.168.0.39'),
                 MAC: '39:00:00:00:00:00',
                 user: 'User39',
                 download: 90000000,

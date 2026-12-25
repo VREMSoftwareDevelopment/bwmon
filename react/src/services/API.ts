@@ -18,7 +18,7 @@
 
 import usage from '@services/Usage';
 import { DateTime } from 'luxon';
-import { toIPv4, toPercentage } from '@utils';
+import { toIP, toPercentage } from '@utils';
 import type Data from '@services/Data';
 import type { UsageResult, UsageSummary } from '@services/types';
 
@@ -36,7 +36,7 @@ class Store {
     orderById = (a: Data, b: Data): number => b.id - a.id;
 
     orderByIP = (a: Data, b: Data): number => {
-        const result = a.IP - b.IP;
+        const result = Number(a.IP - b.IP);
         return result === 0 ? this.orderById(a, b) : result;
     };
 
@@ -99,7 +99,7 @@ class Store {
             usage = usage.filter((entry) => {
                 const filterLowerCase = filter.toLowerCase();
                 return (
-                    toIPv4(entry.IP).toLowerCase().indexOf(filterLowerCase) !== -1 ||
+                    toIP(entry.IP).toLowerCase().indexOf(filterLowerCase) !== -1 ||
                     entry.MAC.toLowerCase().indexOf(filterLowerCase) !== -1 ||
                     entry.user.toLowerCase().indexOf(filterLowerCase) !== -1
                 );

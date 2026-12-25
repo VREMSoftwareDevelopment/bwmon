@@ -16,11 +16,11 @@
  * Bandwidth Monitor
  */
 
-import { fromIPv4 } from '@utils';
+import { fromIP } from '@utils';
 
 export default class Data {
     readonly id: number;
-    readonly IP: number;
+    readonly IP: bigint;
     readonly MAC: string;
     readonly user: string;
     readonly download: number;
@@ -45,7 +45,7 @@ export default class Data {
         last: string | number
     ) {
         this.id = id;
-        this.IP = fromIPv4(ip);
+        this.IP = fromIP(ip);
         this.MAC = mac;
         this.user = user;
         this.download = Math.abs(Number(down));

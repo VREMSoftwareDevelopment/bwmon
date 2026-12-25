@@ -20,7 +20,9 @@ import type { TableCellProps } from '@mui/material';
 
 export type CellAlign = TableCellProps['align'];
 
-export type CellConvert = (value: string | number) => string;
+export type CellValue = string | number | bigint;
+
+export type CellConvert = (value: CellValue) => string;
 
 export default class CellInfo<T extends object> {
     constructor(

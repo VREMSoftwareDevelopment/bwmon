@@ -22,13 +22,13 @@ import { Paper, TableContainer } from '@mui/material';
 import type { SelectChangeEvent } from '@mui/material';
 import { CellInfo, DropDown, ErrorMessage, Loading, Search, Toolbar, ToolbarPagination, UsageTable } from '@components';
 import type { Data, UsageWithPercent } from '@services';
-import { timeToDate, toIPv4, toPercent, usageInGBytes } from '@utils';
+import { timeToDate, toIP, toPercent, usageInGBytes } from '@utils';
 import { useSortAsc, usePagination, useSortedRows } from '@hooks';
 import { useUsageByUser } from '.';
 
 type UserRow = UsageWithPercent<Data>;
 
-const ipCell = new CellInfo<UserRow>('IP', true, 'left', 'IP', false, toIPv4);
+const ipCell = new CellInfo<UserRow>('IP', true, 'left', 'IP', false, toIP);
 
 const cellInfos: CellInfo<UserRow>[] = [
     ipCell,

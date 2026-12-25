@@ -29,6 +29,23 @@ describe('SortUtils', () => {
         const bob: Person = { name: 'Bob', age: 25 };
         const data: Person[] = [alice, bob, { name: 'Charlie', age: 35 }, { name: 'Eve', age: undefined }, { name: 'Mallory' }];
 
+        it('should sort bigint values ascending', () => {
+            // Arrange
+            const values = [
+                { value: 0x20010db8000000000000000000000002n },
+                { value: 5n },
+                { value: 0x20010db8000000000000000000000001n },
+            ];
+            // Act
+            const actual = sort(values, comparator<{ value: bigint }>(true, 'value'));
+            // Assert
+            expect(actual.map((entry) => entry.value)).toEqual([
+                5n,
+                0x20010db8000000000000000000000001n,
+                0x20010db8000000000000000000000002n,
+            ]);
+        });
+
         it('ascending 1', () => {
             const a = { value: 20 };
             const b = { value: 10 };

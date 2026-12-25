@@ -79,7 +79,7 @@ The workflow:
 
 1. Validates the branch and the version, then runs ShellCheck
 2. Runs the unit tests with coverage
-3. Builds the UI and packs `react/build` and `server` into `bwmon.tar.gz`
+3. Builds the UI and packs `react/build` and `server` (without `server/test`) into `bwmon.tar.gz`
 4. Commits the version to `main` and pushes the tag `v<version>`
 5. Creates the GitHub release with `bwmon.tar.gz` attached
 6. Updates the download URL in the main [README.md](../README.md) and commits it to `main`

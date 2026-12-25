@@ -18,4 +18,4 @@
 # AsusWRT-Merlin Version
 # 
 
-tar -cvzf bwmon.tar.gz react/build server 
+tar -cvzf bwmon.tar.gz --exclude='server/test' react/build server 

@@ -14,107 +14,10 @@
 #     See the License for the specific language governing permissions and
 #     limitations under the License.
 #
-# Tests of server/bwmon.sh, run them with run.sh
+# Tests of server/bwmon.sh with IPv4 addresses, run them with run.sh
 
-TEST_DIRECTORY=$(cd "$(dirname "${0}")" && pwd) || exit 1
-BWMON="${TEST_DIRECTORY}/../../server/bwmon.sh"
-PATH="${TEST_DIRECTORY}/stubs:${PATH}"
-
-WORK_DIRECTORY=/tmp/bwmon_test
-DATA_DIRECTORY=${WORK_DIRECTORY}/data
-USAGE_RECORDS=${DATA_DIRECTORY}/bwmonUsage.db
-SEEN_HOSTS=${DATA_DIRECTORY}/hosts.seen
-STANDARD_OUTPUT=${WORK_DIRECTORY}/stdout
-STANDARD_ERROR=${WORK_DIRECTORY}/stderr
-PUBLISHED_USAGE=/opt/share/www/bwmon/usage.db
-LOG_FILE=/opt/var/log/bwmon.log
-USER_NAMES=/etc/hosts.dnsmasq
-
-DEVICE_IP=172.17.0.5
-DEVICE_MAC=02:00:00:00:00:0A
-OTHER_IP=172.17.0.50
-OTHER_MAC=02:00:00:00:00:0B
-CONTAINED_IP=10.1.1.5
-CONTAINING_IP=10.10.1.115
-NEW_MAC=02:00:00:00:00:0C
-ZERO_MAC=00:00:00:00:00:00
-CREATE_TIME=1700000000
-
-PASSED=0
-FAILED=0
-
-fail() {
-  echo "${1}"
-  exit 1
-}
-
-fail_arrangement() {
-  fail "broken arrangement: ${1}"
-}
-
-to_upper_case() {
-  tr '[:lower:]' '[:upper:]'
-}
-
-reset_environment() {
-  iptables -N RRDIPT 2> /dev/null
-  iptables -F RRDIPT
-  ip neigh del "${DEVICE_IP}" dev eth0 2> /dev/null
-  ip neigh del "${OTHER_IP}" dev eth0 2> /dev/null
-  ip neigh del "${CONTAINED_IP}" dev eth0 2> /dev/null
-  ip neigh del "${CONTAINING_IP}" dev eth0 2> /dev/null
-  rm -rf "${WORK_DIRECTORY}"
-  rm -f "${LOG_FILE}" "${PUBLISHED_USAGE}" "${USER_NAMES}" /tmp/bwmon.lock
-  mkdir -p "${DATA_DIRECTORY}"
-  touch "${USAGE_RECORDS}" "${LOG_FILE}"
-}
-
-arp_flags_and_mac() {
-  awk -v address="${1}" '$1 == address { print $3, $4 }' /proc/net/arp
-}
-
-require_arp_entry() {
-  ACTUAL_ENTRY=$(arp_flags_and_mac "${1}" | to_upper_case)
-  EXPECTED_ENTRY=$(echo "${2}" | to_upper_case)
-  [ "${ACTUAL_ENTRY}" = "${EXPECTED_ENTRY}" ] || fail_arrangement "ARP entry of ${1} is '${ACTUAL_ENTRY}', expected '${EXPECTED_ENTRY}'"
-}
-
-connect_device() {
-  ip neigh replace "${1}" lladdr "${2}" dev eth0 nud permanent
-  require_arp_entry "${1}" "0x6 ${2}"
-}
-
-remove_device() {
-  ip neigh del "${1}" dev eth0
-  require_arp_entry "${1}" ""
-}
-
-add_departed_device() {
-  connect_device "${1}" "${2}"
-  ip neigh change "${1}" dev eth0 nud failed
-  require_arp_entry "${1}" "0x0 ${2}"
-}
-
-add_unanswered_address() {
-  ip neigh add "${1}" dev eth0 nud failed
-  require_arp_entry "${1}" "0x0 ${ZERO_MAC}"
-}
-
-set_rule_counter() {
-  RULE_NUMBER=$(iptables -nL RRDIPT --line-numbers | awk -v source="${1}" -v destination="${2}" '$5 == source && $6 == destination { print $1 }')
-  if [ -n "${RULE_NUMBER}" ]; then
-    iptables -R RRDIPT "${RULE_NUMBER}" -s "${1}" -d "${2}" -c 10 "${3}" -j RETURN
-  else
-    iptables -I RRDIPT -s "${1}" -d "${2}" -c 10 "${3}" -j RETURN
-  fi
-  ACTUAL_BYTES=$(iptables -L RRDIPT -vnx | awk -v source="${1}" -v destination="${2}" '$8 == source && $9 == destination { print $2 }')
-  [ "${ACTUAL_BYTES}" = "${3}" ] || fail_arrangement "counter from ${1} to ${2} is '${ACTUAL_BYTES}', expected '${3}'"
-}
-
-set_traffic() {
-  set_rule_counter 0.0.0.0/0 "${1}" "${2}"
-  set_rule_counter "${1}" 0.0.0.0/0 "${3}"
-}
+# shellcheck source=server/test/helpers.sh
+. "$(dirname "${0}")/helpers.sh"
 
 list_rule_bytes() {
   iptables -L RRDIPT -vnx | awk -v source="${1}" -v destination="${2}" '$8 == source && $9 == destination { print $2 }' | tr '\n' ' '
@@ -132,77 +35,8 @@ add_second_rule_pair() {
   [ "${UPLOAD_BYTES}" = "${FIRST_UPLOAD}${3} " ] || fail_arrangement "upload counters of ${1} are '${UPLOAD_BYTES}', expected '${FIRST_UPLOAD}${3} '"
 }
 
-add_user_name() {
-  echo "${1} ${2}" >> "${USER_NAMES}"
-}
-
-add_usage_record() {
-  echo "$(date +'%Y-%m'),${2},${1},${3},${4},${CREATE_TIME},${CREATE_TIME}" >> "${USAGE_RECORDS}"
-}
-
-run_bwmon() {
-  sh "${BWMON}" "${1}" "${DATA_DIRECTORY}" > "${STANDARD_OUTPUT}" 2> "${STANDARD_ERROR}"
-}
-
-setup_bwmon() {
-  run_bwmon setup || fail_arrangement "setup gives exit code ${?}"
-}
-
-assert_usage() {
-  RECORD=$(grep -F ",${2}," "${USAGE_RECORDS}")
-  [ -n "${RECORD}" ] || fail "no record for ${2} in bwmonUsage.db"
-  EXPECTED_RECORD="$(date +'%Y-%m'),${2},${1},${3},${4}"
-  [ "$(echo "${RECORD}" | cut -d, -f1-5)" = "${EXPECTED_RECORD}" ] || fail "record is '${RECORD}', expected '${EXPECTED_RECORD}'"
-}
-
-assert_no_usage() {
-  ! grep -qF ",${1}," "${USAGE_RECORDS}" || fail "unexpected record for ${1} in bwmonUsage.db"
-}
-
-assert_no_warning() {
-  ! grep -q "WARNING" "${LOG_FILE}" || fail "unexpected WARNING in the log"
-}
-
-assert_seen_mac() {
-  [ -f "${SEEN_HOSTS}" ] || fail "hosts.seen does not exist"
-  SEEN_LINES=$(grep "^${1} " "${SEEN_HOSTS}" | to_upper_case)
-  [ "${SEEN_LINES}" = "${1} ${2}" ] || fail "hosts.seen has '${SEEN_LINES}' for ${1}, expected '${1} ${2}'"
-}
-
-require_seen_mac() {
-  SEEN_PROBLEM=$(assert_seen_mac "${1}" "${2}") || fail_arrangement "${SEEN_PROBLEM}"
-}
-
-count_rules() {
-  iptables -nL RRDIPT | awk -v source="${1}" -v destination="${2}" '$4 == source && $5 == destination { count++ } END { print count + 0 }'
-}
-
-assert_rule_pairs() {
-  SOURCE_RULES=$(count_rules "${1}" 0.0.0.0/0)
-  DESTINATION_RULES=$(count_rules 0.0.0.0/0 "${1}")
-  [ "${SOURCE_RULES} ${DESTINATION_RULES}" = "${2} ${2}" ] || fail "${1} has ${SOURCE_RULES} source and ${DESTINATION_RULES} destination rules, expected ${2} and ${2}"
-}
-
-assert_one_rule_pair() {
-  assert_rule_pairs "${1}" 1
-}
-
-require_one_rule_pair() {
-  RULE_PROBLEM=$(assert_one_rule_pair "${1}") || fail_arrangement "${RULE_PROBLEM}"
-}
-
 require_two_rule_pairs() {
   RULE_PROBLEM=$(assert_rule_pairs "${1}" 2) || fail_arrangement "${RULE_PROBLEM}"
-}
-
-assert_two_records_with_eight_fields() {
-  FIELD_COUNTS=$(tail -n +2 "${PUBLISHED_USAGE}" | awk -F, '{ print NF }' | tr '\n' ' ')
-  [ "${FIELD_COUNTS}" = "8 8 " ] || fail "field counts of the records are '${FIELD_COUNTS}', expected '8 8 '"
-}
-
-assert_user_name() {
-  USER_NAME=$(grep -F ",${1}," "${PUBLISHED_USAGE}" | cut -d, -f4)
-  [ "${USER_NAME}" = "${2}" ] || fail "user name of ${1} is '${USER_NAME}', expected '${2}'"
 }
 
 connected_device_traffic_is_saved() {
@@ -475,33 +309,63 @@ duplicate_seen_host_lines_give_one_record() {
   [ "$(wc -l < "${USAGE_RECORDS}")" -eq 1 ] || fail "bwmonUsage.db does not have one line"
 }
 
-check_environment() {
-  [ "$(nvram get lan_ifname)" = "eth0" ] || fail_arrangement "the nvram stub is not in use"
-  bc -version > /dev/null 2>&1 || fail_arrangement "GNU bc is not installed"
-  add_departed_device "${DEVICE_IP}" "${DEVICE_MAC}"
-  add_unanswered_address "${OTHER_IP}"
+unknown_command_shows_usage() {
+  # Act
+  run_bwmon unknown
+  EXIT_CODE=${?}
+  # Assert
+  [ "${EXIT_CODE}" -eq 1 ] || fail "exit code is ${EXIT_CODE}, expected 1"
+  grep -q "^Usage : .* {setup|update|publish} path$" "${STANDARD_OUTPUT}" || fail "no usage message in the output"
+  [ ! -s "${USAGE_RECORDS}" ] || fail "unexpected record '$(cat "${USAGE_RECORDS}")'"
 }
 
-run_scenario() {
-  reset_environment
-  if REASON=$("${3}"); then
-    PASSED=$((PASSED + 1))
-    echo "PASS ${1} ${2}"
-  else
-    FAILED=$((FAILED + 1))
-    echo "FAIL ${1} ${2}: ${REASON}"
-  fi
+stale_lock_file_is_removed() {
+  # Arrange
+  connect_device "${DEVICE_IP}" "${DEVICE_MAC}"
+  setup_bwmon
+  set_traffic "${DEVICE_IP}" 5000 3000
+  echo "${ABSENT_PROCESS}" > /tmp/bwmon.lock
+  [ ! -d "/proc/${ABSENT_PROCESS}" ] || fail_arrangement "process ${ABSENT_PROCESS} exists"
+  # Act
+  run_bwmon update
+  # Assert
+  grep -q "WARNING : Lockfile detected but process ${ABSENT_PROCESS} does not exist" "${LOG_FILE}" || fail "no WARNING about the lock file in the log"
+  assert_usage "${DEVICE_IP}" "${DEVICE_MAC}" 5 3
+  [ ! -f /tmp/bwmon.lock ] || fail "the lock file is not removed"
 }
 
-mkdir -p /opt/share/www/bwmon /opt/var/log
-reset_environment
-ENVIRONMENT_PROBLEM=$(check_environment)
-ENVIRONMENT_STATUS=${?}
-cat /proc/net/arp
-if [ "${ENVIRONMENT_STATUS}" -ne 0 ]; then
-  echo "${ENVIRONMENT_PROBLEM}"
-  exit 1
-fi
+first_forward_rule() {
+  iptables -L FORWARD --line-numbers -n | awk '$1 == 1 { print $2 }'
+}
+
+misplaced_chain_is_moved_to_first_rule() {
+  # Arrange
+  setup_bwmon
+  iptables -I FORWARD -s "${OTHER_IP}" -j RETURN
+  [ "$(first_forward_rule)" = "RETURN" ] || fail_arrangement "the first FORWARD rule is '$(first_forward_rule)', expected 'RETURN'"
+  # Act
+  run_bwmon setup
+  # Assert
+  FIRST_RULE=$(first_forward_rule)
+  CHAIN_RULES=$(iptables -L FORWARD -n | grep -c "^RRDIPT")
+  iptables -D FORWARD -s "${OTHER_IP}" -j RETURN
+  [ "${FIRST_RULE}" = "RRDIPT" ] || fail "the first FORWARD rule is '${FIRST_RULE}', expected 'RRDIPT'"
+  [ "${CHAIN_RULES}" -eq 1 ] || fail "FORWARD has ${CHAIN_RULES} RRDIPT rules, expected 1"
+  grep -q "chain misplaced" "${LOG_FILE}" || fail "no message about the misplaced chain in the log"
+}
+
+setup_adds_absent_download_rule() {
+  # Arrange
+  connect_device "${DEVICE_IP}" "${DEVICE_MAC}"
+  setup_bwmon
+  iptables -D RRDIPT -d "${DEVICE_IP}" -j RETURN || fail_arrangement "the download rule of ${DEVICE_IP} is not deleted"
+  # Act
+  run_bwmon setup
+  # Assert
+  assert_one_rule_pair "${DEVICE_IP}"
+}
+
+prepare_environment
 
 run_scenario 1 "traffic of a connected device is saved" connected_device_traffic_is_saved
 run_scenario 2 "traffic of a removed device that setup saw is saved" removed_seen_device_traffic_is_saved
@@ -523,6 +387,9 @@ run_scenario 17 "setup adds rules for an IP address when another IP address cont
 run_scenario 18 "IP address does not get the user name of an IP address that contains a match of it" containing_address_does_not_give_user_name
 run_scenario 19 "traffic of duplicate rules is added together and saved once" duplicate_rules_traffic_is_saved_once
 run_scenario 20 "two hosts.seen lines for one IP address give one record with the first MAC" duplicate_seen_host_lines_give_one_record
+run_scenario 21 "unknown command shows the usage message" unknown_command_shows_usage
+run_scenario 22 "stale lock file is removed and the update continues" stale_lock_file_is_removed
+run_scenario 23 "misplaced RRDIPT chain is moved to the first FORWARD rule" misplaced_chain_is_moved_to_first_rule
+run_scenario 40 "setup adds the download rule when only the upload rule exists" setup_adds_absent_download_rule
 
-echo "Summary: ${PASSED} passed, ${FAILED} failed"
-[ "${FAILED}" -eq 0 ]
+print_summary

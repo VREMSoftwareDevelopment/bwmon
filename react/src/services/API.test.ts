@@ -16,7 +16,7 @@
  * Bandwidth Monitor
  */
 
-import { fromIPv4 } from '@utils';
+import { fromIP } from '@utils';
 import usage from '@services/Usage';
 import Data from '@services/Data';
 import API from './API';
@@ -105,7 +105,7 @@ describe('API', () => {
         const expected = [
             {
                 id: 37,
-                IP: fromIPv4('192.168.1.10'),
+                IP: fromIP('192.168.1.10'),
                 MAC: '00:1C:25:27:9B:AE',
                 user: 'COMPUTER-3',
                 download: 7241231,
@@ -121,7 +121,7 @@ describe('API', () => {
             },
             {
                 id: 36,
-                IP: fromIPv4('192.168.1.12'),
+                IP: fromIP('192.168.1.12'),
                 MAC: '00:26:9E:C4:A0:40',
                 user: 'COMPUTER-5',
                 download: 2734650,
@@ -137,7 +137,7 @@ describe('API', () => {
             },
             {
                 id: 33,
-                IP: fromIPv4('192.168.1.14'),
+                IP: fromIP('192.168.1.14'),
                 MAC: '00:24:8D:28:F2:9A',
                 user: 'COMPUTER-1',
                 download: 232214,
@@ -153,7 +153,7 @@ describe('API', () => {
             },
             {
                 id: 35,
-                IP: fromIPv4('192.168.1.15'),
+                IP: fromIP('192.168.1.15'),
                 MAC: '00:1A:A0:C7:19:08',
                 user: 'COMPUTER-9',
                 download: 655493,
@@ -169,7 +169,7 @@ describe('API', () => {
             },
             {
                 id: 38,
-                IP: fromIPv4('192.168.1.21'),
+                IP: fromIP('192.168.1.21'),
                 MAC: '00:23:7A:F7:A0:D0',
                 user: 'COMPUTER-2',
                 download: 654,
@@ -185,7 +185,7 @@ describe('API', () => {
             },
             {
                 id: 34,
-                IP: fromIPv4('192.168.1.24'),
+                IP: fromIP('192.168.1.24'),
                 MAC: '00:27:10:0E:B5:60',
                 user: 'COMPUTER-4',
                 download: 56729,
@@ -201,14 +201,14 @@ describe('API', () => {
             },
         ];
         const actual = await API.getUsageByUser(2011, 'November');
-        expect(JSON.stringify(actual.usage)).toEqual(JSON.stringify(expected));
+        expect(actual.usage).toEqual(expected);
     });
 
     it('should return usage data by user with filter using IP', async () => {
         const expected = [
             {
                 id: 38,
-                IP: fromIPv4('192.168.1.21'),
+                IP: fromIP('192.168.1.21'),
                 MAC: '00:23:7A:F7:A0:D0',
                 user: 'COMPUTER-2',
                 download: 654,
@@ -224,7 +224,7 @@ describe('API', () => {
             },
             {
                 id: 34,
-                IP: fromIPv4('192.168.1.24'),
+                IP: fromIP('192.168.1.24'),
                 MAC: '00:27:10:0E:B5:60',
                 user: 'COMPUTER-4',
                 download: 56729,
@@ -240,14 +240,14 @@ describe('API', () => {
             },
         ];
         const actual = await API.getUsageByUser(2011, 'November', '.2');
-        expect(JSON.stringify(actual.usage)).toEqual(JSON.stringify(expected));
+        expect(actual.usage).toEqual(expected);
     });
 
     it('should return usage data by user with filter using MAC', async () => {
         const expected = [
             {
                 id: 36,
-                IP: fromIPv4('192.168.1.12'),
+                IP: fromIP('192.168.1.12'),
                 MAC: '00:26:9E:C4:A0:40',
                 user: 'COMPUTER-5',
                 download: 2734650,
@@ -263,7 +263,7 @@ describe('API', () => {
             },
             {
                 id: 35,
-                IP: fromIPv4('192.168.1.15'),
+                IP: fromIP('192.168.1.15'),
                 MAC: '00:1A:A0:C7:19:08',
                 user: 'COMPUTER-9',
                 download: 655493,
@@ -279,7 +279,7 @@ describe('API', () => {
             },
             {
                 id: 38,
-                IP: fromIPv4('192.168.1.21'),
+                IP: fromIP('192.168.1.21'),
                 MAC: '00:23:7A:F7:A0:D0',
                 user: 'COMPUTER-2',
                 download: 654,
@@ -295,14 +295,14 @@ describe('API', () => {
             },
         ];
         const actual = await API.getUsageByUser(2011, 'November', ':A0');
-        expect(JSON.stringify(actual.usage)).toEqual(JSON.stringify(expected));
+        expect(actual.usage).toEqual(expected);
     });
 
     it('should return usage data by user with filter using user', async () => {
         const expected = [
             {
                 id: 38,
-                IP: fromIPv4('192.168.1.21'),
+                IP: fromIP('192.168.1.21'),
                 MAC: '00:23:7A:F7:A0:D0',
                 user: 'COMPUTER-2',
                 download: 654,
@@ -318,7 +318,7 @@ describe('API', () => {
             },
         ];
         const actual = await API.getUsageByUser(2011, 'November', '-2');
-        expect(JSON.stringify(actual.usage)).toEqual(JSON.stringify(expected));
+        expect(actual.usage).toEqual(expected);
     });
 
     it('should return total by user', async () => {
@@ -445,6 +445,28 @@ describe('API', () => {
             const actual = await API.getUsageByUser(2020, 'January');
             // Assert
             expect(actual.usage.map((entry) => entry.id)).toEqual([3, 2, 1]);
+        });
+
+        it('should order usage by user with IPv6 addresses after IPv4 addresses', async () => {
+            // Arrange
+            loadData([
+                createData(0, '2020-01', '2001:db8::2'),
+                createData(1, '2020-01', '192.168.1.10'),
+                createData(2, '2020-01', '2001:db8::1'),
+            ]);
+            // Act
+            const actual = await API.getUsageByUser(2020, 'January');
+            // Assert
+            expect(actual.usage.map((entry) => entry.id)).toEqual([1, 2, 0]);
+        });
+
+        it('should filter usage by user using an IPv6 address', async () => {
+            // Arrange
+            loadData([createData(0, '2020-01', '2001:db8::2'), createData(1, '2020-01', '192.168.1.10')]);
+            // Act
+            const actual = await API.getUsageByUser(2020, 'January', 'DB8::2');
+            // Assert
+            expect(actual.usage.map((entry) => entry.id)).toEqual([0]);
         });
 
         it('should reuse cached data before the reload time', async () => {

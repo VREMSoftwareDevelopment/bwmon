@@ -44,6 +44,7 @@ USAGEDB=${2}/${USAGE_DB}
 OUTPUTDB=${2}/${OUTPUT_DB}
 SEENHOSTS=${2}/hosts.seen
 ZERO_MAC="00:00:00:00:00:00"
+IPV6_RULE_LIMIT=200
 DESTDB=/opt/share/www/bwmon/${OUTPUT_DB}
 DESTLOG=/opt/var/log/bwmon.log
 
@@ -92,15 +93,30 @@ mac_in_arp_table() {
   grep "^${1} " /proc/net/arp | tr -s ' ' | cut -f4 -d' ' | grep -v "${ZERO_MAC}" | sed -n '1p'
 }
 
+mac_in_neighbor_table() {
+  ip -6 neigh show "${1}" 2> /dev/null | awk '{ for (i = 2; i < NF; i++) if ($i == "lladdr") { print $(i + 1); exit } }'
+}
+
 mac_in_seen_hosts() {
   grep "^${1} " "${SEENHOSTS}" 2> /dev/null | cut -f2 -d' ' | sed -n '1p'
 }
 
 find_mac() {
-  FOUND_MAC=$(mac_in_arp_table "${1}")
+  case "${1}" in
+    *:*) FOUND_MAC=$(mac_in_neighbor_table "${1}") ;;
+    *) FOUND_MAC=$(mac_in_arp_table "${1}") ;;
+  esac
   [ -n "${FOUND_MAC}" ] || FOUND_MAC=$(mac_in_seen_hosts "${1}")
   # shellcheck disable=SC2018,SC2019
   echo "${FOUND_MAC}" | tr 'a-z' 'A-Z'
+}
+
+# An IPv6 address does not replace the IPv4 address of a record
+record_address() {
+  case "${1},${2}" in
+    *:*,*.*) echo "${2}" ;;
+    *) echo "${1}" ;;
+  esac
 }
 
 add_usage() {
@@ -120,6 +136,7 @@ add_usage() {
     USAGE_IN=$(echo "${LINE}" | cut -f4 -s -d, )
     USAGE_OUT=$(echo "${LINE}" | cut -f5 -s -d, )
     CREATE_TIME=$(echo "${LINE}" | cut -f6 -s -d, )
+    IP=$(record_address "${IP}" "$(echo "${LINE}" | cut -f3 -s -d, )")
   fi
   # log "DEBUG: Usage before: ${USAGE_IN}k:${USAGE_OUT}k"
   USAGE_IN=$(echo "${USAGE_IN}+${IN}" | bc)
@@ -150,27 +167,95 @@ save_traffic() {
   add_usage "${1}" "${TRAFFIC_MAC}" "${TRAFFIC_IN}" "${TRAFFIC_OUT}"
 }
 
+ipv6_available() {
+  ip6tables -nL FORWARD > /dev/null 2>&1
+}
+
+tables_command() {
+  case "${1}" in
+    *:*) echo "ip6tables" ;;
+    *) echo "iptables" ;;
+  esac
+}
+
+read_counters() {
+  iptables -L RRDIPT -vnxZ -t filter > /tmp/traffic_$$.tmp
+  ipv6_available || return 0
+  # ip6tables 1.4.15 leaves the opt column empty and adds /128 to a host address
+  ip6tables -L RRDIPT -vnxZ -t filter 2> /dev/null \
+    | awk '{ gsub(/\/128( |$)/, " ") } NF == 8 { print $1, $2, $3, $4, "--", $5, $6, $7, $8; next } { print }' >> /tmp/traffic_$$.tmp
+}
+
+is_any_address() {
+  [ "${1}" = "0.0.0.0/0" ] || [ "${1}" = "::/0" ]
+}
+
+forget_host() {
+  [ -f "${SEENHOSTS}" ] || return 0
+  grep -v "^${1} " "${SEENHOSTS}" > "${SEENHOSTS}_$$.tmp"
+  mv -f "${SEENHOSTS}_$$.tmp" "${SEENHOSTS}"
+}
+
+remove_rules() {
+  while ip6tables -D RRDIPT -d "${1}" -j RETURN 2> /dev/null; do :; done
+  while ip6tables -D RRDIPT -s "${1}" -j RETURN 2> /dev/null; do :; done
+}
+
+ipv6_addresses_without_traffic() {
+  awk '$2 ~ /^[0-9]+$/ { for (i = 8; i <= 9; i++) if ($i ~ /:/ && $i != "::/0") bytes[$i] += $2 } END { for (address in bytes) if (bytes[address] == 0) print address }' /tmp/traffic_$$.tmp
+}
+
+ipv6_rule_count() {
+  awk '$2 ~ /^[0-9]+$/ && $8 ~ /:/ { count++ } END { print count + 0 }' /tmp/traffic_$$.tmp
+}
+
+# Temporary IPv6 addresses change each day, their rules would increase without a limit
+remove_unused_ipv6_rules() {
+  [ "$(ipv6_rule_count)" -gt "${IPV6_RULE_LIMIT}" ] || return 0
+  ipv6_addresses_without_traffic | while read -r ADDRESS
+  do
+    [ -z "$(mac_in_neighbor_table "${ADDRESS}")" ] || continue
+    remove_rules "${ADDRESS}"
+  done
+}
+
+# Only setup changes hosts.seen, thus update cannot overwrite a change of setup
+forget_unused_ipv6_hosts() {
+  [ -f "${SEENHOSTS}" ] || return 0
+  # A failed listing must not look like a chain without rules
+  IPV6_RULES=$(ip6tables -nL RRDIPT 2> /dev/null) || return 0
+  {
+    echo "${IPV6_RULES}" | awk '{ gsub(/\/128( |$)/, " ") } NF > 1 { print "known", $(NF - 1); print "known", $NF }'
+    ip -6 neigh show 2> /dev/null | awk '/lladdr/ { print "known", $1 }'
+    awk '$1 ~ /:/ { print "seen", $1 }' "${SEENHOSTS}"
+  } | awk '$1 == "known" { known[$2] = 1 } $1 == "seen" && !($2 in known) { print $2 }' | while read -r ADDRESS
+  do
+    forget_host "${ADDRESS}"
+  done
+}
+
 update() {
   # Read and reset counters
-  iptables -L RRDIPT -vnxZ -t filter > /tmp/traffic_$$.tmp
+  read_counters
   SAVED_ADDRESSES=" "
-  # Only the download rules of each IP have the source 0.0.0.0/0
+  # Only the download rules of each IP have the source 0.0.0.0/0 or ::/0
   while read -r _PKTS _BYTES _TARGET _PROT _OPT _IFIN _IFOUT SOURCE DESTINATION
   do
-    [ "${SOURCE}" = "0.0.0.0/0" ] || continue
+    is_any_address "${SOURCE}" || continue
     case "${SAVED_ADDRESSES}" in *" ${DESTINATION} "*) continue ;; esac
     save_traffic "${DESTINATION}"
     SAVED_ADDRESSES="${SAVED_ADDRESSES}${DESTINATION} "
   done < /tmp/traffic_$$.tmp
+  remove_unused_ipv6_rules
   rm -f /tmp/*_$$.tmp
 }
 
 add_rules() {
   # Add iptable rules (if non existing).
-  if ! iptables -nL RRDIPT | awk -v address="${1}" '$4 == address || $5 == address { found = 1 } END { exit !found }'; then
-    iptables -I RRDIPT -d "${1}" -j RETURN
-    iptables -I RRDIPT -s "${1}" -j RETURN
-  fi
+  TABLES=$(tables_command "${1}")
+  RULES=$(${TABLES} -nL RRDIPT | awk -v address="${1}" '{ gsub(/\/128( |$)/, " ") } NF > 1 && $NF == address { download = 1 } NF > 1 && $(NF - 1) == address { upload = 1 } END { print download + 0, upload + 0 }')
+  [ "${RULES% *}" = "1" ] || ${TABLES} -I RRDIPT -d "${1}" -j RETURN
+  [ "${RULES#* }" = "1" ] || ${TABLES} -I RRDIPT -s "${1}" -j RETURN
 }
 
 remember_host() {
@@ -189,20 +274,42 @@ add_interface_hosts() {
   done
 }
 
-create() {
+add_interface_ipv6_hosts() {
+  [ -n "${1}" ] || return 0
+  # Link-local traffic does not go through the FORWARD chain
+  ip -6 neigh show dev "${1}" 2> /dev/null \
+    | awk '$1 !~ /^fe[89ab]/ { for (i = 2; i < NF; i++) if ($i == "lladdr") print $1, $(i + 1) }' \
+    | while read -r IP MAC
+  do
+    add_rules "${IP}"
+    remember_host "${IP}" "${MAC}"
+  done
+}
+
+create_chain() {
   # Create the RRDIPT CHAIN (it doesn't matter if it already exists).
-  iptables -N RRDIPT 2> /dev/null
+  ${1} -N RRDIPT 2> /dev/null
   # Add the RRDIPT CHAIN to the FORWARD chain (if non existing).
-  if ! iptables -L FORWARD --line-numbers -n | grep "RRDIPT" | grep "1" > /dev/null; then
-    if iptables -L FORWARD -n | grep "RRDIPT" > /dev/null; then
-      log "DEBUG : iptables chain misplaced, recreating it..."
-      iptables -D FORWARD -j RRDIPT
+  if ! ${1} -L FORWARD --line-numbers -n | grep "RRDIPT" | grep "1" > /dev/null; then
+    if ${1} -L FORWARD -n | grep "RRDIPT" > /dev/null; then
+      log "DEBUG : ${1} chain misplaced, recreating it..."
+      ${1} -D FORWARD -j RRDIPT
     fi
-    iptables -I FORWARD -j RRDIPT
+    ${1} -I FORWARD -j RRDIPT
   fi
+}
+
+create() {
+  create_chain iptables
   # For each host in the ARP table
   add_interface_hosts "${LAN0_IFACE}"
   add_interface_hosts "${LAN1_IFACE}"
+  ipv6_available || return 0
+  create_chain ip6tables
+  # For each host in the IPv6 neighbor table
+  add_interface_ipv6_hosts "${LAN0_IFACE}"
+  add_interface_ipv6_hosts "${LAN1_IFACE}"
+  forget_unused_ipv6_hosts
 }
 
 fcdisable() {

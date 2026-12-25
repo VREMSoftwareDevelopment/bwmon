@@ -51,8 +51,8 @@ Use path aliases for imports across folders: `@components`, `@hooks`, `@features
 - Use the existing class-based singleton service pattern
 - Continue using Fetch API with async/await
 - Respect the existing cache behaviour in `API.Store`
-- IP addresses are stored as 32-bit integers
-- Use `toIPv4()` and `fromIPv4()` for conversion
+- IP addresses are stored as `bigint` in `Data.IP`: an IPv4 address as its 32-bit value, an IPv6 address as its 128-bit value
+- Use `toIP()` and `fromIP()` for conversion
 
 ### Error Handling
 
@@ -67,7 +67,9 @@ Use path aliases for imports across folders: `@components`, `@hooks`, `@features
 - POSIX shell only (see [Development Constraints](server/README.md#development-constraints))
 - Limit dependencies to tools available on AsusWRT-Merlin
 - Preserve compatibility with existing installations
-- New or changed code requires tests in `test/server/test.sh`; run them with `sh test/server/run.sh` (needs Docker)
+- New or changed code requires tests in `server/test/test_ipv4.sh` (IPv4) or `server/test/test_ipv6.sh` (IPv6), with common functions in `server/test/helpers.sh`; run them with `sh server/test/run.sh` (needs Docker)
+- **100% line coverage of `server/bwmon.sh` is mandatory**; `run.sh` reports it and lists the lines without a scenario
+- `server/test/check.sh` is a router check tool without tests; it is read-only and must not change rules, counters or files on the router
 
 ### Data Format
 

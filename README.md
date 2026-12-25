@@ -25,8 +25,8 @@ A simple shell script designed to run on [AsusWRT-Merlin](https://www.asuswrt-me
 
 ## Technical Features
 
-- POSIX shell script for data collection (iptables based)
-- IPv6 traffic is not counted (only `iptables` is used, not `ip6tables`)
+- POSIX shell script for data collection (iptables and ip6tables based)
+- IPv4 and IPv6 traffic of a device is counted in one record per MAC
 - Web-based GUI in React (see [react/README.md](react/README.md))
 - Installable, offline-capable Progressive Web App (PWA)
 
@@ -35,7 +35,7 @@ A simple shell script designed to run on [AsusWRT-Merlin](https://www.asuswrt-me
 ```
 .github/       # CI, mutation, release and CodeQL workflows
 react/         # Frontend React app (web GUI)
-server/        # Shell scripts and server-side install files
+server/        # Shell scripts, server-side install files and their tests (server/test)
 screenshots/   # Example screenshots
 scripts/       # Release and utility scripts (release.sh builds the install package)
 README.md      # Project documentation

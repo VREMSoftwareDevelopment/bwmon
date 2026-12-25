@@ -19,7 +19,7 @@
 import { useState, useEffect } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { ApexAxisChartSeries, ApexOptions } from 'apexcharts';
-import { toIPv4, toGBytes } from '@utils';
+import { toIP, toGBytes } from '@utils';
 import { usePagination } from '@hooks';
 import type { PaginationControls } from '@hooks';
 import { useUsageByUser } from '.';
@@ -61,7 +61,7 @@ const useUsageByUserGraph = (): UsageByUserGraphState => {
                     },
                 },
                 xaxis: {
-                    categories: pageData.map((element) => toIPv4(element.IP)),
+                    categories: pageData.map((element) => toIP(element.IP)),
                 },
             });
 

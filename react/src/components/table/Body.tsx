@@ -18,18 +18,15 @@
 
 import { TableBody, TableCell, TableRow } from '@mui/material';
 import type CellInfo from './CellInfo';
+import type { CellValue } from './CellInfo';
 
-export interface BodyProps<T extends Record<keyof T, string | number> & { id: string | number }> {
+export interface BodyProps<T extends Record<keyof T, CellValue> & { id: string | number }> {
     prefix: string;
     cellInfos: readonly CellInfo<T>[];
     values: readonly T[];
 }
 
-const Body = <T extends Record<keyof T, string | number> & { id: string | number }>({
-    prefix,
-    cellInfos,
-    values,
-}: BodyProps<T>) => (
+const Body = <T extends Record<keyof T, CellValue> & { id: string | number }>({ prefix, cellInfos, values }: BodyProps<T>) => (
     <TableBody>
         {values.map((value, index) => (
             <TableRow

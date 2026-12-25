@@ -16,7 +16,7 @@
  * Bandwidth Monitor
  */
 
-import { fromIPv4 } from '@utils';
+import { fromIP } from '@utils';
 import usage from './Usage';
 
 type FetchResponseOptions = { status?: number; statusText?: string };
@@ -50,7 +50,7 @@ describe('Usage', () => {
             '2013-01,192.168.1.16,00:90:A9:C6:19:5B,COMPUTER-11,\r212959,10700,1357322402,1359313201\n';
         const expected = [
             {
-                IP: fromIPv4('192.168.1.14'),
+                IP: fromIP('192.168.1.14'),
                 MAC: '00:24:8D:28:F2:9A',
                 average: 21432.1,
                 days: 10,
@@ -65,7 +65,7 @@ describe('Usage', () => {
                 year: 2011,
             },
             {
-                IP: fromIPv4('192.168.1.20'),
+                IP: fromIP('192.168.1.20'),
                 MAC: '00:1A:E9:92:A5:5F',
                 average: 23548,
                 days: 1,
@@ -80,7 +80,7 @@ describe('Usage', () => {
                 year: 2012,
             },
             {
-                IP: fromIPv4('192.168.1.16'),
+                IP: fromIP('192.168.1.16'),
                 MAC: '00:90:A9:C6:19:5B',
                 average: 9319.125,
                 days: 24,

@@ -26,8 +26,9 @@ import type { BodyProps } from './Body';
 import Footer from './Footer';
 import type { FooterProps } from './Footer';
 import type CellInfo from './CellInfo';
+import type { CellValue } from './CellInfo';
 
-export interface UsageTableProps<T extends Record<keyof T, string | number> & { id: string | number }> {
+export interface UsageTableProps<T extends Record<keyof T, CellValue> & { id: string | number }> {
     prefix: string;
     cellInfos: readonly CellInfo<T>[];
     paginationProps?: PaginationProps;
@@ -37,7 +38,7 @@ export interface UsageTableProps<T extends Record<keyof T, string | number> & { 
     showFooter: boolean;
 }
 
-const UsageTable = <T extends Record<keyof T, string | number> & { id: string | number }>({
+const UsageTable = <T extends Record<keyof T, CellValue> & { id: string | number }>({
     prefix,
     cellInfos,
     paginationProps,

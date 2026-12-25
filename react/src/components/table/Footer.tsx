@@ -18,16 +18,16 @@
 
 import { TableHead, TableRow, TableCell } from '@mui/material';
 import type CellInfo from './CellInfo';
+import type { CellValue } from './CellInfo';
 
-export interface FooterProps<T extends Record<keyof T, string | number>> {
+export interface FooterProps<T extends Record<keyof T, CellValue>> {
     prefix: string;
     cellInfos: readonly CellInfo<T>[];
     values: Partial<T>;
 }
 
-const Footer = <T extends Record<keyof T, string | number>>({ prefix, cellInfos, values }: FooterProps<T>) => {
-    const convert = (cellInfo: CellInfo<T>, value: string | number): string | number =>
-        cellInfo.convert ? cellInfo.convert(value) : value;
+const Footer = <T extends Record<keyof T, CellValue>>({ prefix, cellInfos, values }: FooterProps<T>) => {
+    const convert = (cellInfo: CellInfo<T>, value: CellValue): CellValue => (cellInfo.convert ? cellInfo.convert(value) : value);
 
     const cellText = (index: number, cellInfo: CellInfo<T>) => {
         const value = values[cellInfo.id];

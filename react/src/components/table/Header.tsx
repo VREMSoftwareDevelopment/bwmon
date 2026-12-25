@@ -19,6 +19,7 @@
 import type { MouseEvent } from 'react';
 import { TableCell, TableHead, TableRow, TableSortLabel } from '@mui/material';
 import type CellInfo from './CellInfo';
+import type { CellValue } from './CellInfo';
 
 const ASCENDING = 'asc';
 const DESCENDING = 'desc';
@@ -34,7 +35,7 @@ const sortDefaultDirection = (orderBy: string, id: string, ascending: boolean): 
     getDirection(ascending || orderBy !== id);
 const isActive = (orderBy: string, id: string): boolean => orderBy === id;
 
-interface SortableCellProps<T extends Record<keyof T, string | number>> {
+interface SortableCellProps<T extends Record<keyof T, CellValue>> {
     prefix: string;
     cellInfo: CellInfo<T>;
     sortHandler: SortHandler<T>;
@@ -42,7 +43,7 @@ interface SortableCellProps<T extends Record<keyof T, string | number>> {
     orderBy: string;
 }
 
-const SortableCell = <T extends Record<keyof T, string | number>>({
+const SortableCell = <T extends Record<keyof T, CellValue>>({
     prefix,
     cellInfo,
     sortHandler,
@@ -65,15 +66,15 @@ const SortableCell = <T extends Record<keyof T, string | number>>({
     </TableCell>
 );
 
-interface CellProps<T extends Record<keyof T, string | number>> {
+interface CellProps<T extends Record<keyof T, CellValue>> {
     cellInfo: CellInfo<T>;
 }
 
-const Cell = <T extends Record<keyof T, string | number>>({ cellInfo }: CellProps<T>) => (
+const Cell = <T extends Record<keyof T, CellValue>>({ cellInfo }: CellProps<T>) => (
     <TableCell align={cellInfo.align}>{cellInfo.label}</TableCell>
 );
 
-export interface HeaderProps<T extends Record<keyof T, string | number>> {
+export interface HeaderProps<T extends Record<keyof T, CellValue>> {
     prefix: string;
     cellInfos: readonly CellInfo<T>[];
     onRequestSort: (event: MouseEvent<unknown>, property: keyof T & string) => void;
@@ -81,13 +82,7 @@ export interface HeaderProps<T extends Record<keyof T, string | number>> {
     orderBy: string;
 }
 
-const Header = <T extends Record<keyof T, string | number>>({
-    prefix,
-    cellInfos,
-    onRequestSort,
-    ascending,
-    orderBy,
-}: HeaderProps<T>) => {
+const Header = <T extends Record<keyof T, CellValue>>({ prefix, cellInfos, onRequestSort, ascending, orderBy }: HeaderProps<T>) => {
     const sortHandler: SortHandler<T> = (property) => (event) => {
         onRequestSort(event, property);
     };

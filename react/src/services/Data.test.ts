@@ -16,7 +16,7 @@
  * Bandwidth Monitor
  */
 
-import { fromIPv4 } from '@utils';
+import { fromIP } from '@utils';
 import Data from './Data';
 
 describe('Data', () => {
@@ -33,7 +33,7 @@ describe('Data', () => {
             1308013207
         );
         expect(data.id).toEqual(111);
-        expect(data.IP).toEqual(fromIPv4('192.168.1.14'));
+        expect(data.IP).toEqual(fromIP('192.168.1.14'));
         expect(data.MAC).toEqual('00:24:8D:28:F2:9A');
         expect(data.user).toEqual('COMPUTER-1');
         expect(data.download).toEqual(202809);
@@ -45,5 +45,14 @@ describe('Data', () => {
         expect(data.total).toEqual(214321);
         expect(data.days).toEqual(10);
         expect(data.average).toEqual(21432.1);
+    });
+
+    it('should construct with an IPv6 address', () => {
+        // Arrange
+        const address = '2001:db8::1';
+        // Act
+        const data = new Data(1, '2026-12', address, '00:24:8D:28:F2:9A', 'COMPUTER-1', 1, 1, 1307160300, 1308013207);
+        // Assert
+        expect(data.IP).toEqual(0x20010db8000000000000000000000001n);
     });
 });

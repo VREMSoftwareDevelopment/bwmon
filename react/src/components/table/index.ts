@@ -1,7 +1,7 @@
 export { default as Body } from './Body';
 export type { BodyProps } from './Body';
 export { default as CellInfo } from './CellInfo';
-export type { CellAlign, CellConvert } from './CellInfo';
+export type { CellAlign, CellConvert, CellValue } from './CellInfo';
 export { default as Footer } from './Footer';
 export type { FooterProps } from './Footer';
 export { default as Header } from './Header';

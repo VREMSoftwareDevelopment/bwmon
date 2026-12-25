@@ -16,7 +16,7 @@
  * Bandwidth Monitor
  */
 
-type Comparable = string | number;
+type Comparable = string | number | bigint;
 
 const isAscending = (orderBy: string, property: string, ascending: boolean): boolean => (orderBy === property ? !ascending : false);
 

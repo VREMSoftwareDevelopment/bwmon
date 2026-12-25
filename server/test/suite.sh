@@ -14,11 +14,21 @@
 #     See the License for the specific language governing permissions and
 #     limitations under the License.
 #
-# Builds the test image and runs the server script tests in a container
+# Runs in the test container: all server script tests, then the line coverage of server/bwmon.sh
 
-IMAGE="bwmon-server-tests"
 TEST_DIRECTORY=$(cd "$(dirname "${0}")" && pwd) || exit 1
-REPOSITORY=$(cd "${TEST_DIRECTORY}/../.." && pwd) || exit 1
 
-docker build --quiet --tag "${IMAGE}" "${TEST_DIRECTORY}" || exit 1
-docker run --rm --cap-add=NET_ADMIN --volume "${REPOSITORY}:/repository:ro" "${IMAGE}" sh /repository/test/server/test.sh
+STATUS=0
+sh "${TEST_DIRECTORY}/test_ipv4.sh" || STATUS=1
+sh "${TEST_DIRECTORY}/test_ipv6.sh" || STATUS=1
+
+# The trace output mixes with stderr, thus the results of the traced run are not used
+export TRACE_FILE=/tmp/bwmon_trace
+rm -f "${TRACE_FILE}".*
+sh "${TEST_DIRECTORY}/test_ipv4.sh" > /dev/null 2>&1
+sh "${TEST_DIRECTORY}/test_ipv6.sh" > /dev/null 2>&1
+
+REPOSITORY=$(cd "${TEST_DIRECTORY}/../.." && pwd) || exit 1
+[ -z "${REPORT_DIRECTORY}" ] || rm -f "${REPORT_DIRECTORY}/lcov.info" "${REPORT_DIRECTORY}/summary.txt"
+sh "${TEST_DIRECTORY}/coverage.sh" "${REPOSITORY}" server/bwmon.sh "${TRACE_FILE}.bwmon.sh" || STATUS=1
+exit "${STATUS}"
