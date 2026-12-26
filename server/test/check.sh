@@ -262,7 +262,7 @@ report_ipv4_rules() {
     return
   fi
   report_rule_pairs
-  info "bytes in the RRDIPT counters since the last update (0 can mean that traffic bypasses the chain) : $(iptables -L RRDIPT -vnx | awk 'NR > 2 { sum += $2 } END { printf "%.0f", sum }')"
+  info "bytes in the RRDIPT counters since the last update (0 or a low value can mean that traffic bypasses the chain) : $(iptables -L RRDIPT -vnx | awk 'NR > 2 { sum += $2 } END { printf "%.0f", sum }')"
 }
 
 neighbor_counts() {

@@ -329,26 +329,26 @@ setup_keeps_removed_ipv6_address_when_rule_listing_fails() {
 
 prepare_environment
 
-run_scenario 24 "traffic of a connected IPv6 device is saved" connected_ipv6_device_traffic_is_saved
-run_scenario 25 "setup adds one rule pair for an IPv6 address" setup_adds_one_rule_pair_for_ipv6_address
-run_scenario 26 "setup ignores a link-local IPv6 address" setup_ignores_link_local_address
-run_scenario 27 "IPv6 traffic is added to the IPv4 record of the same MAC" ipv6_traffic_is_added_to_ipv4_record
-run_scenario 28 "IPv6 traffic keeps the IPv4 address of the record" ipv6_traffic_keeps_ipv4_address_of_record
-run_scenario 29 "IPv4 traffic replaces the IPv6 address of the record" ipv4_traffic_replaces_ipv6_address_of_record
-run_scenario 30 "traffic of a removed IPv6 device that setup saw is saved" removed_seen_ipv6_device_traffic_is_saved
-run_scenario 31 "traffic of an unknown IPv6 device gives a WARNING" unknown_ipv6_device_traffic_gives_warning
-run_scenario 32 "similar IPv6 address does not get the traffic" similar_ipv6_address_does_not_get_traffic
-run_scenario 33 "IPv6 traffic is saved with the output format of ip6tables 1.4.15 (empty opt column, /128)" old_format_traffic_is_saved
-run_scenario 34 "router without ip6tables saves the IPv4 traffic" router_without_ip6tables_saves_ipv4_traffic
-run_scenario 35 "usage.db has the IPv6 address of an IPv6-only device" published_usage_has_ipv6_address
+run_scenario "traffic of a connected IPv6 device is saved" connected_ipv6_device_traffic_is_saved
+run_scenario "setup adds one rule pair for an IPv6 address" setup_adds_one_rule_pair_for_ipv6_address
+run_scenario "setup ignores a link-local IPv6 address" setup_ignores_link_local_address
+run_scenario "IPv6 traffic is added to the IPv4 record of the same MAC" ipv6_traffic_is_added_to_ipv4_record
+run_scenario "IPv6 traffic keeps the IPv4 address of the record" ipv6_traffic_keeps_ipv4_address_of_record
+run_scenario "IPv4 traffic replaces the IPv6 address of the record" ipv4_traffic_replaces_ipv6_address_of_record
+run_scenario "traffic of a removed IPv6 device that setup saw is saved" removed_seen_ipv6_device_traffic_is_saved
+run_scenario "traffic of an unknown IPv6 device gives a WARNING" unknown_ipv6_device_traffic_gives_warning
+run_scenario "similar IPv6 address does not get the traffic" similar_ipv6_address_does_not_get_traffic
+run_scenario "IPv6 traffic is saved with the output format of ip6tables 1.4.15 (empty opt column, /128)" old_format_traffic_is_saved
+run_scenario "router without ip6tables saves the IPv4 traffic" router_without_ip6tables_saves_ipv4_traffic
+run_scenario "usage.db has the IPv6 address of an IPv6-only device" published_usage_has_ipv6_address
 
-run_scenario 36 "above the rule limit, unused rules of a removed IPv6 device are removed, other rules stay" unused_rules_of_removed_ipv6_device_are_removed
-run_scenario 37 "above the rule limit, rules of a removed IPv6 device with traffic stay" rules_with_traffic_of_removed_ipv6_device_stay
-run_scenario 38 "above the rule limit, unused IPv6 rules are removed with the output format of ip6tables 1.4.15" old_format_unused_rules_are_removed
-run_scenario 39 "unused IPv6 rules stay when the rule count is not above the limit" unused_rules_stay_when_rule_count_is_not_above_limit
+run_scenario "above the rule limit, unused rules of a removed IPv6 device are removed, other rules stay" unused_rules_of_removed_ipv6_device_are_removed
+run_scenario "above the rule limit, rules of a removed IPv6 device with traffic stay" rules_with_traffic_of_removed_ipv6_device_stay
+run_scenario "above the rule limit, unused IPv6 rules are removed with the output format of ip6tables 1.4.15" old_format_unused_rules_are_removed
+run_scenario "unused IPv6 rules stay when the rule count is not above the limit" unused_rules_stay_when_rule_count_is_not_above_limit
 
-run_scenario 41 "setup adds the IPv6 upload rule when only the download rule exists" setup_adds_absent_ipv6_upload_rule
-run_scenario 42 "setup removes the hosts.seen line of an IPv6 address with no rule and no neighbor entry" setup_forgets_ipv6_address_without_rules_and_neighbor
-run_scenario 43 "setup keeps the hosts.seen line of a removed IPv6 address that has rules" setup_keeps_removed_ipv6_address_with_rules
-run_scenario 44 "setup keeps the hosts.seen line of a removed IPv6 address when the rule listing fails" setup_keeps_removed_ipv6_address_when_rule_listing_fails
+run_scenario "setup adds the IPv6 upload rule when only the download rule exists" setup_adds_absent_ipv6_upload_rule
+run_scenario "setup removes the hosts.seen line of an IPv6 address with no rule and no neighbor entry" setup_forgets_ipv6_address_without_rules_and_neighbor
+run_scenario "setup keeps the hosts.seen line of a removed IPv6 address that has rules" setup_keeps_removed_ipv6_address_with_rules
+run_scenario "setup keeps the hosts.seen line of a removed IPv6 address when the rule listing fails" setup_keeps_removed_ipv6_address_when_rule_listing_fails
 print_summary

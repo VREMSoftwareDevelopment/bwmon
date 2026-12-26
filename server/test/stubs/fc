@@ -16,4 +16,20 @@
 #
 # Stub of the Broadcom Flow Cache fc command
 
+case ${1} in
+"enable" )
+  echo "Enabled" > "${FLOW_CACHE_STATE}"
+  ;;
+"disable" )
+  echo "Disabled" > "${FLOW_CACHE_STATE}"
+  ;;
+"status" )
+  STATE=$(cat "${FLOW_CACHE_STATE}" 2> /dev/null)
+  echo "    OVS Flow Learning <Enabled>"
+  echo "    HW Acceleration <Enabled>"
+  echo "    Flow ${FLOW_CACHE_UNICAST_LABEL}Learning ${STATE:-Disabled} : Max<16383>, Active<0>, Cumulative [ 0 - 0 ]"
+  echo "    Flow Mcast Learning Enabled : Max<1152>, Active<0>, Cumulative [ 0 - 0 ]"
+  ;;
+esac
+
 exit 0

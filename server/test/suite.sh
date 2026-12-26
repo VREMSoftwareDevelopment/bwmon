@@ -21,12 +21,14 @@ TEST_DIRECTORY=$(cd "$(dirname "${0}")" && pwd) || exit 1
 STATUS=0
 sh "${TEST_DIRECTORY}/test_ipv4.sh" || STATUS=1
 sh "${TEST_DIRECTORY}/test_ipv6.sh" || STATUS=1
+sh "${TEST_DIRECTORY}/test_common.sh" || STATUS=1
 
 # The trace output mixes with stderr, thus the results of the traced run are not used
 export TRACE_FILE=/tmp/bwmon_trace
 rm -f "${TRACE_FILE}".*
 sh "${TEST_DIRECTORY}/test_ipv4.sh" > /dev/null 2>&1
 sh "${TEST_DIRECTORY}/test_ipv6.sh" > /dev/null 2>&1
+sh "${TEST_DIRECTORY}/test_common.sh" > /dev/null 2>&1
 
 REPOSITORY=$(cd "${TEST_DIRECTORY}/../.." && pwd) || exit 1
 [ -z "${REPORT_DIRECTORY}" ] || rm -f "${REPORT_DIRECTORY}/lcov.info" "${REPORT_DIRECTORY}/summary.txt"

@@ -309,31 +309,6 @@ duplicate_seen_host_lines_give_one_record() {
   [ "$(wc -l < "${USAGE_RECORDS}")" -eq 1 ] || fail "bwmonUsage.db does not have one line"
 }
 
-unknown_command_shows_usage() {
-  # Act
-  run_bwmon unknown
-  EXIT_CODE=${?}
-  # Assert
-  [ "${EXIT_CODE}" -eq 1 ] || fail "exit code is ${EXIT_CODE}, expected 1"
-  grep -q "^Usage : .* {setup|update|publish} path$" "${STANDARD_OUTPUT}" || fail "no usage message in the output"
-  [ ! -s "${USAGE_RECORDS}" ] || fail "unexpected record '$(cat "${USAGE_RECORDS}")'"
-}
-
-stale_lock_file_is_removed() {
-  # Arrange
-  connect_device "${DEVICE_IP}" "${DEVICE_MAC}"
-  setup_bwmon
-  set_traffic "${DEVICE_IP}" 5000 3000
-  echo "${ABSENT_PROCESS}" > /tmp/bwmon.lock
-  [ ! -d "/proc/${ABSENT_PROCESS}" ] || fail_arrangement "process ${ABSENT_PROCESS} exists"
-  # Act
-  run_bwmon update
-  # Assert
-  grep -q "WARNING : Lockfile detected but process ${ABSENT_PROCESS} does not exist" "${LOG_FILE}" || fail "no WARNING about the lock file in the log"
-  assert_usage "${DEVICE_IP}" "${DEVICE_MAC}" 5 3
-  [ ! -f /tmp/bwmon.lock ] || fail "the lock file is not removed"
-}
-
 first_forward_rule() {
   iptables -L FORWARD --line-numbers -n | awk '$1 == 1 { print $2 }'
 }
@@ -367,29 +342,27 @@ setup_adds_absent_download_rule() {
 
 prepare_environment
 
-run_scenario 1 "traffic of a connected device is saved" connected_device_traffic_is_saved
-run_scenario 2 "traffic of a removed device that setup saw is saved" removed_seen_device_traffic_is_saved
-run_scenario 3 "traffic of an unknown device gives a WARNING" unknown_device_traffic_gives_warning
-run_scenario 4 "new traffic is added to the existing record" new_traffic_is_added_to_existing_record
-run_scenario 5 "unknown device without traffic is ignored" unknown_device_without_traffic_is_ignored
-run_scenario 6 "setup keeps the newest MAC" setup_keeps_newest_mac
-run_scenario 7 "usage.db has the header line and 8 fields" published_usage_has_header_and_eight_fields
-run_scenario 8 "setup keeps the good MAC after a zero MAC" setup_keeps_good_mac_after_zero_mac
-run_scenario 9 "hosts.seen has no header line and no zero MAC" seen_hosts_have_no_header_and_no_zero_mac
-run_scenario 10 "update works without hosts.seen" update_works_without_seen_hosts
-run_scenario 11 "traffic of a departed device uses the MAC of its ARP entry" departed_device_traffic_uses_arp_mac
-run_scenario 12 "similar IP address does not get the traffic" similar_address_does_not_get_traffic
-run_scenario 13 "traffic of a device with a changed MAC uses the MAC of its ARP entry" changed_mac_traffic_uses_arp_mac
-run_scenario 14 "traffic of an unanswered IP address uses the MAC that setup saw" unanswered_address_traffic_uses_seen_mac
-run_scenario 15 "IP address that contains a match of the IP address does not get the traffic" containing_address_does_not_get_traffic
-run_scenario 16 "setup keeps the MAC of a similar IP address" setup_keeps_similar_address
-run_scenario 17 "setup adds rules for an IP address when another IP address contains a match of it" setup_adds_rules_for_contained_address
-run_scenario 18 "IP address does not get the user name of an IP address that contains a match of it" containing_address_does_not_give_user_name
-run_scenario 19 "traffic of duplicate rules is added together and saved once" duplicate_rules_traffic_is_saved_once
-run_scenario 20 "two hosts.seen lines for one IP address give one record with the first MAC" duplicate_seen_host_lines_give_one_record
-run_scenario 21 "unknown command shows the usage message" unknown_command_shows_usage
-run_scenario 22 "stale lock file is removed and the update continues" stale_lock_file_is_removed
-run_scenario 23 "misplaced RRDIPT chain is moved to the first FORWARD rule" misplaced_chain_is_moved_to_first_rule
-run_scenario 40 "setup adds the download rule when only the upload rule exists" setup_adds_absent_download_rule
+run_scenario "traffic of a connected device is saved" connected_device_traffic_is_saved
+run_scenario "traffic of a removed device that setup saw is saved" removed_seen_device_traffic_is_saved
+run_scenario "traffic of an unknown device gives a WARNING" unknown_device_traffic_gives_warning
+run_scenario "new traffic is added to the existing record" new_traffic_is_added_to_existing_record
+run_scenario "unknown device without traffic is ignored" unknown_device_without_traffic_is_ignored
+run_scenario "setup keeps the newest MAC" setup_keeps_newest_mac
+run_scenario "usage.db has the header line and 8 fields" published_usage_has_header_and_eight_fields
+run_scenario "setup keeps the good MAC after a zero MAC" setup_keeps_good_mac_after_zero_mac
+run_scenario "hosts.seen has no header line and no zero MAC" seen_hosts_have_no_header_and_no_zero_mac
+run_scenario "update works without hosts.seen" update_works_without_seen_hosts
+run_scenario "traffic of a departed device uses the MAC of its ARP entry" departed_device_traffic_uses_arp_mac
+run_scenario "similar IP address does not get the traffic" similar_address_does_not_get_traffic
+run_scenario "traffic of a device with a changed MAC uses the MAC of its ARP entry" changed_mac_traffic_uses_arp_mac
+run_scenario "traffic of an unanswered IP address uses the MAC that setup saw" unanswered_address_traffic_uses_seen_mac
+run_scenario "IP address that contains a match of the IP address does not get the traffic" containing_address_does_not_get_traffic
+run_scenario "setup keeps the MAC of a similar IP address" setup_keeps_similar_address
+run_scenario "setup adds rules for an IP address when another IP address contains a match of it" setup_adds_rules_for_contained_address
+run_scenario "IP address does not get the user name of an IP address that contains a match of it" containing_address_does_not_give_user_name
+run_scenario "traffic of duplicate rules is added together and saved once" duplicate_rules_traffic_is_saved_once
+run_scenario "two hosts.seen lines for one IP address give one record with the first MAC" duplicate_seen_host_lines_give_one_record
+run_scenario "misplaced RRDIPT chain is moved to the first FORWARD rule" misplaced_chain_is_moved_to_first_rule
+run_scenario "setup adds the download rule when only the upload rule exists" setup_adds_absent_download_rule
 
 print_summary

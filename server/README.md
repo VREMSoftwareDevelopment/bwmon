@@ -48,7 +48,7 @@ usage.db ──► lighttpd ──► React Frontend
 ### bwmon.sh
 
 ```bash
-bwmon.sh setup <path>    # Create iptables and ip6tables rules
+bwmon.sh setup <path>    # Create iptables and ip6tables rules, disable the Flow Cache
 bwmon.sh update <path>   # Collect data and publish
 bwmon.sh publish <path>  # Publish without collecting
 ```
@@ -66,7 +66,7 @@ bwmon.sh publish <path>  # Publish without collecting
 
 | Job | Frequency | Purpose |
 |-----|-----------|---------|
-| bwmon_setup | Every 1 minute | Ensure iptables and ip6tables rules exist |
+| bwmon_setup | Every 1 minute | Ensure iptables and ip6tables rules exist and the Flow Cache is disabled |
 | bwmon_update | Every 30 minutes | Collect and publish data |
 
 ## Data Format
@@ -105,7 +105,7 @@ YYYY-MM,IP,MAC,USER,USAGE_IN,USAGE_OUT,CREATE_TIME,UPDATE_TIME
 - **Use `bc` for math** - Shell has no built-in arithmetic for large numbers
 - **`awk` for full-field matches** - `bwmon.sh setup` and `bwmon.sh publish` need the BusyBox `awk` of the router (v1.25.1 has it, with `-v`)
 - **File locking** - Uses `/tmp/bwmon.lock` to prevent concurrent updates
-- **Flow Cache** - Disabled automatically for accurate packet counting (`install.sh` and every `bwmon.sh update` run `fc disable`); this can reduce router throughput
+- **Flow Cache** - Disabled automatically for accurate packet counting (`install.sh` and every `bwmon.sh update` run `fc disable`; `bwmon.sh setup` runs it when `fc status` shows that the Flow Cache is enabled, for example after a reboot); this can reduce router throughput
 - **ShellCheck** - CI runs `shellcheck -s sh` on the scripts (see `.github/workflows/ci.yml`); scripts must pass
 
 ## Tests

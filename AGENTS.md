@@ -67,7 +67,7 @@ Use path aliases for imports across folders: `@components`, `@hooks`, `@features
 - POSIX shell only (see [Development Constraints](server/README.md#development-constraints))
 - Limit dependencies to tools available on AsusWRT-Merlin
 - Preserve compatibility with existing installations
-- New or changed code requires tests in `server/test/test_ipv4.sh` (IPv4) or `server/test/test_ipv6.sh` (IPv6), with common functions in `server/test/helpers.sh`; run them with `sh server/test/run.sh` (needs Docker)
+- New or changed code requires tests in `server/test/test_ipv4.sh` (IPv4), `server/test/test_ipv6.sh` (IPv6) or `server/test/test_common.sh` (both), with shared functions in `server/test/helpers.sh`; run them with `sh server/test/run.sh` (needs Docker)
 - **100% line coverage of `server/bwmon.sh` is mandatory**; `run.sh` reports it and lists the lines without a scenario
 - `server/test/check.sh` is a router check tool without tests; it is read-only and must not change rules, counters or files on the router
 

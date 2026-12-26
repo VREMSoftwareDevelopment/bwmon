@@ -322,9 +322,14 @@ fcdisable() {
   fi
 }
 
+flow_cache_enabled() {
+  fc status 2> /dev/null | grep -E "Flow (Ucast )?Learning Enabled" > /dev/null
+}
+
 case ${1} in
 "setup" )
   create
+  flow_cache_enabled && fcdisable
   ;;
 "update" )
   log "INFO: Running update - ${USAGEDB} ${OUTPUTDB} ${USERSFILE}"

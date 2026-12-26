@@ -14,7 +14,7 @@
 #     See the License for the specific language governing permissions and
 #     limitations under the License.
 #
-# Helper functions of the server/bwmon.sh tests, test_ipv4.sh and test_ipv6.sh load them
+# Helper functions of the server/bwmon.sh tests, the test_*.sh files load them
 
 # shellcheck disable=SC2034
 
@@ -46,6 +46,7 @@ LINK_LOCAL_IPV6=fe80::5
 ZERO_MAC=00:00:00:00:00:00
 CREATE_TIME=1700000000
 ABSENT_PROCESS=3999999
+export FLOW_CACHE_STATE=${WORK_DIRECTORY}/flow_cache
 
 PASSED=0
 FAILED=0
@@ -78,7 +79,7 @@ any_address() {
 }
 
 reset_environment() {
-  unset IP6TABLES_ABSENT IP6TABLES_LISTING_FAILS IP6TABLES_OLD_FORMAT NVRAM_LAN1_IFNAME
+  unset IP6TABLES_ABSENT IP6TABLES_LISTING_FAILS IP6TABLES_OLD_FORMAT NVRAM_LAN1_IFNAME FLOW_CACHE_UNICAST_LABEL
   iptables -N RRDIPT 2> /dev/null
   iptables -F RRDIPT
   ip6tables -N RRDIPT 2> /dev/null
@@ -220,6 +221,16 @@ require_seen_mac() {
   SEEN_PROBLEM=$(assert_seen_mac "${1}" "${2}") || fail_arrangement "${SEEN_PROBLEM}"
 }
 
+enable_flow_cache() {
+  fc enable
+  [ "$(cat "${FLOW_CACHE_STATE}")" = "Enabled" ] || fail_arrangement "the fc stub does not enable the Flow Cache"
+}
+
+assert_flow_cache_is_disabled() {
+  [ "$(cat "${FLOW_CACHE_STATE}")" = "Disabled" ] || fail "the Flow Cache is '$(cat "${FLOW_CACHE_STATE}")', expected 'Disabled'"
+  grep -q "Flow Cache will be disabled" "${LOG_FILE}" || fail "no message about the Flow Cache in the log"
+}
+
 count_rules() {
   $(tables_command "${1}" "${2}") -nL RRDIPT | awk -v source="${1}" -v destination="${2}" '$4 == source && $5 == destination { count++ } END { print count + 0 }'
 }
@@ -262,12 +273,12 @@ check_environment() {
 
 run_scenario() {
   reset_environment
-  if REASON=$("${3}"); then
+  if REASON=$("${2}"); then
     PASSED=$((PASSED + 1))
-    echo "PASS ${1} ${2}"
+    echo "PASS ${1}"
   else
     FAILED=$((FAILED + 1))
-    echo "FAIL ${1} ${2}: ${REASON}"
+    echo "FAIL ${1}: ${REASON}"
   fi
 }
 
