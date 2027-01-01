@@ -67,7 +67,7 @@
         "eslint-plugin-security": "^4.2.1",
         "globals": "^17.15.1",
         "happy-dom": "^21.0.4",
-        "jscpd": "^5.4.4",
+        "jscpd": "^5.5.0",
         "prettier": "^3.10.3",
         "rollup-plugin-visualizer": "^7.3.0",
         "typescript": "^6.0.3",
