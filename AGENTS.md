@@ -9,7 +9,6 @@
 ### Testing
 
 - **100% code coverage is mandatory**
-- Mutation test threshold: 80%
 - Co-locate unit tests with source files (`*.test.ts`, `*.test.tsx`)
 - Use `MemoryRouter` (not `BrowserRouter`) for component testing
 - Use Testing Library (`@testing-library/react`, `fireEvent`)
@@ -17,11 +16,7 @@
 
 ### Code Style
 
-- **4-space indentation**
-- **Single quotes** for strings
-- **Max complexity: 5** per function (ESLint warning)
 - **TypeScript only** under `src/` and `e2e/`
-- **TypeScript strict mode** is required
 - Do not use:
     - `any`
     - `@ts-ignore`
